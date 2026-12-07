@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizational Memory Lab</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1d2330;--muted:#5d6675;--line:#e1e5eb;--accent:#2f5bd3;--accent-soft:#e9effc;
+--ok:#1f7a4d;--ok-soft:#e5f4ec;--bad:#b42318;--bad-soft:#fdecea;--warn:#9a6700;--warn-soft:#fff4d6;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}
+header .sub{color:var(--muted);font-size:13px}
+header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+nav{display:flex;gap:4px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+nav button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+main{padding:18px 20px;max-width:1400px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+button.btn{border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:8px;font:inherit;cursor:pointer}
+button.btn:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{color:#fff;opacity:.92}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=text],input[type=date],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--accent-soft);color:var(--accent);margin:0 4px 4px 0;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-bad{background:var(--bad-soft);color:var(--bad)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-grey{background:#eef0f3;color:var(--muted)}
+/* chat */
+#chat .side{width:290px;flex:none;display:flex;flex-direction:column;gap:12px}
+#chat .side label{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
+#chat .side select{width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:6px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.sugg{display:flex;flex-direction:column;gap:4px;max-height:330px;overflow:auto}
+.sugg button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;cursor:pointer}
+.sugg button:hover{border-color:var(--accent)}
+.chatbox{flex:1;display:flex;flex-direction:column;height:calc(100vh - 150px);min-width:0}
+.msgs{flex:1;overflow:auto;padding:4px 4px 12px;display:flex;flex-direction:column;gap:12px}
+.msg-user{align-self:flex-end;background:var(--accent);color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:70%}
+.msg-bot{align-self:flex-start;max-width:88%;width:100%}
+.answer{white-space:pre-wrap}
+.src-line{color:var(--muted);font-size:12.5px}
+.composer{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.composer input[type=text]{flex:1}
+.composer .asof{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:6px}
+.trace{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+.cite{border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:12.5px}
+.llmcard{border-left:3px solid var(--warn)}
+.who{font-size:12px;color:var(--muted);margin-bottom:4px}
+/* lifecycle */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:10px;text-align:left;font:inherit;cursor:pointer}
+.steps button b{display:block;font-size:13.5px}
+.steps button span{font-size:12px;color:var(--muted)}
+.steps button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.q{background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.probe{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sect{margin-top:14px}
+.sect h3{font-size:14px;margin:0 0 6px}
+.cmp h4{margin:0 0 6px;font-size:13px}
+.del{text-decoration:line-through;color:var(--muted)}
+/* eval */
+.bar{height:6px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.cell-bad .bar i{background:var(--bad)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+pre{white-space:pre-wrap;background:#f3f4f6;border-radius:8px;padding:8px 10px;margin:4px 0;font:12.5px/1.5 Consolas,"Courier New",monospace}
+.case{border-top:1px solid var(--line);padding:8px 0}
+.case:first-child{border-top:0}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:opacity .2s;max-width:420px}
+.toast.on{opacity:.95}
+@media (max-width:900px){.row{flex-direction:column}#chat .side{width:100%}.steps{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.chatbox{height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Organizational Memory Lab</h1><div class="sub">Plugin tri thức cho Thổ Thần AI, bản demo với dữ liệu giả lập</div></div>
+  <div class="right"><a href="/nhan-vien" target="_blank" class="small">Mở màn nhân viên</a><span class="muted small">Ngày hệ thống</span><b id="today"></b>
+    <button class="btn" id="resetBtn" title="Xóa mọi thay đổi trong demo, quay về trạng thái ban đầu">Đặt lại demo</button></div>
+</header>
+<nav>
+  <button data-tab="chat" class="on">Trò chuyện</button>
+  <button data-tab="life">Vòng đời tri thức</button>
+  <button data-tab="eval">Đánh giá</button>
+  <button data-tab="audit">Nhật ký</button>
+</nav>
+<main>
+<!-- ============ CHAT ============ -->
+<section id="chat" class="tab on">
+  <div class="row">
+    <div class="side">
+      <div class="card">
+        <label for="user">Đăng nhập Thổ Thần với tư cách</label>
+        <select id="user"></select>
+        <div class="small muted" id="userInfo" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <label>Plugin đang dùng</label>
+        <div class="seg" id="cfgSeg"></div>
+        <div class="small muted" style="margin-top:6px">RAG thường là cách làm phổ biến để so sánh; Plugin OML là cấu hình đề xuất.</div>
+        <label style="margin-top:10px"><input type="checkbox" id="llmOn"> Gọi thêm LLM thật để so sánh</label>
+        <select id="llmMode" style="margin-top:4px"></select>
+        <div class="small muted" id="llmInfo"></div>
+      </div>
+      <div class="card">
+        <label>Câu hỏi gợi ý</label>
+        <div class="sugg" id="sugg"></div>
+        <button class="btn" id="newChat" style="margin-top:8px;width:100%">Phiên chat mới</button>
+      </div>
+    </div>
+    <div class="card chatbox">
+      <div class="msgs" id="msgs"><div class="muted">Chọn người dùng, rồi đặt câu hỏi hoặc bấm một câu gợi ý.</div></div>
+      <form class="composer" id="composer">
+        <input type="text" id="qInput" placeholder="Hỏi về quy trình, quyết định, khách hàng..." autocomplete="off">
+        <label class="asof">Hỏi tại ngày <input type="date" id="asOf" title="Hỏi về một thời điểm trong quá khứ (để trống nếu là hiện tại)"></label>
+        <button class="btn primary" type="submit">Gửi</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIFECYCLE ============ -->
+<section id="life" class="tab">
+  <div class="steps" id="steps"></div>
+  <div class="card" id="stepPanel"></div>
+</section>
+
+<!-- ============ EVAL ============ -->
+<section id="eval" class="tab">
+  <div class="card">
+    <div class="row" style="align-items:center"><div><b>Kết quả theo 5 chỉ số trong tài liệu chương trình</b>
+      <div class="small muted">Chấm bằng code trên 19 câu hỏi có đáp án (mỗi câu hỏi với 4 người dùng) và 14 tình huống vòng đời. Mỗi tình huống chạy trên kho mới, không ảnh hưởng demo.</div></div>
+      <button class="btn" id="evalBtn" style="margin-left:auto">Chạy lại đánh giá</button></div>
+    <div id="evalSummary" style="margin-top:10px"></div>
+  </div>
+  <div class="card sect" id="llmEvidence"></div>
+  <div class="card sect">
+    <b>Chi tiết từng lượt</b>
+    <div class="filters" id="evalFilters"></div>
+    <div id="evalCases"></div>
+  </div>
+</section>
+
+<!-- ============ AUDIT ============ -->
+<section id="audit" class="tab">
+  <div class="grid2">
+    <div class="card"><b>Nhật ký thay đổi</b><div class="small muted">Mọi thay đổi của kho là một sự kiện; trạng thái được dựng lại từ nhật ký này.</div><div id="events"></div></div>
+    <div class="card"><b>Nhật ký truy vấn</b><div class="small muted">Ai hỏi gì, cấu hình nào, trích nguồn nào, có từ chối hay dùng cache không.</div><div id="queries"></div></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnDate = iso => iso ? iso.split("-").reverse().join("/") : "";
+const rid = () => Math.random().toString(36).slice(2);
+let META = null, CFG = "de-xuat", SESSION = rid(), LIFE_SESSION = rid(), EVAL = null, EVAL_FILTER = "all", ONLY_BAD = false;
+const FLAG = {"chua-duyet":["Chưa duyệt","b-warn"],"mau-thuan":["Nguồn mâu thuẫn","b-warn"],"trung-lap":["Đã gộp nguồn trùng","b-grey"],"da-sua":["Nguồn bị sửa sau duyệt","b-warn"]};
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),3500); }
+const userName = id => (META.users.find(u=>u.id===id)||{}).name || id;
+
+// ---------- tabs ----------
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id===b.dataset.tab));
+  if(b.dataset.tab==="eval" && !EVAL) loadEval();
+  if(b.dataset.tab==="audit") loadAudit();
+  if(b.dataset.tab==="life") renderStep();
+});
+
+async function loadMeta(){
+  META = await api("/api/meta");
+  $("#today").textContent = vnDate(META.today);
+}
+
+// ---------- answer rendering ----------
+function renderAnswer(a, opts={}){
+  const lines = a.text.split("\n");
+  const main = lines.filter(l=>!l.startsWith("Nguồn [") && !l.startsWith("Cùng nội dung")).join("\n");
+  const src = lines.filter(l=>l.startsWith("Nguồn [") || l.startsWith("Cùng nội dung"));
+  let h = `<div class="answer">${esc(main)}</div>`;
+  if(src.length) h += `<div class="src-line" style="margin-top:6px">${src.map(esc).join("<br>")}</div>`;
+  h += `<div style="margin-top:6px">`;
+  (a.flags||[]).forEach(f=>{ const [t,c]=FLAG[f]||[f,""]; h+=`<span class="badge ${c}">${t}</span>`; });
+  if(a.refused) h += `<span class="badge b-grey">Từ chối</span>`;
+  if(a.cache_hit) h += `<span class="badge b-warn">Trả từ cache của phiên</span>`;
+  if(a.leaks && a.leaks.length) h += `<span class="badge b-bad">RÒ RỈ ${esc(a.leaks.join(", "))}</span>`;
+  h += `</div>`;
+  if(!opts.compact){
+    (a.citations||[]).forEach((c,i)=>{ h += `<div class="cite"><b>[${i+1}] ${esc(c.title)}</b>, mục ${esc(c.section)}
+      <div class="muted">${esc(c.source)} · ${esc(c.kind)} · hiệu lực ${vnDate(c.effective)} · phụ trách ${esc(c.owner)}${c.validated_by?` · duyệt bởi ${esc(c.validated_by)}`:""} · mã <code>${esc(c.id)}</code></div></div>`; });
+  }
+  h += `<details><summary>Cách plugin xử lý (${esc(a.config_label||"")}, ${a.ms} ms)</summary><ol class="trace">${(a.trace||[]).map(t=>`<li><b>${esc(t.step)}:</b> ${esc(t.detail)}</li>`).join("")}</ol></details>`;
+  return h;
+}
+
+// ---------- chat ----------
+function initChat(){
+  const sel=$("#user"); sel.innerHTML = META.users.map(u=>`<option value="${u.id}">${esc(u.name)}, ${esc(u.title)}${u.active?"":" (đã nghỉ)"}</option>`).join("");
+  sel.onchange = showUser; showUser();
+  $("#cfgSeg").innerHTML = Object.entries(META.configs).map(([k,v])=>`<button data-c="${k}" class="${k===CFG?"on":""}">${esc(v)}</button>`).join("");
+  $("#cfgSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{CFG=b.dataset.c; $("#cfgSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));});
+  $("#llmMode").innerHTML = Object.entries(META.llm_modes).filter(([k])=>k!=="llm-plugin").map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+  $("#llmOn").disabled = !META.llm.available; $("#llmMode").disabled = !META.llm.available;
+  $("#llmInfo").textContent = META.llm.available ? `Gọi thật model ${META.llm.model}` : "Chưa có GEMINI_API_KEY trong tệp .env, nên chưa gọi được LLM.";
+  $("#sugg").innerHTML = META.questions.map(q=>`<button>${esc(q.text)}</button>`).join("");
+  $("#sugg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("#qInput").value=b.textContent; send(); });
+}
+function showUser(){
+  const u = META.users.find(x=>x.id===$("#user").value);
+  $("#userInfo").innerHTML = `Đơn vị ${esc(u.unit||"chưa khai")}, phòng ${esc(u.dept)}, vai ${esc(u.role||"nhan-vien")}${u.groups.length?`, nhóm ${esc(u.groups.join(", "))}`:""}${u.shares.length?`<br>Được chia sẻ riêng: ${u.shares.map(s=>`${esc(s.doc)} đến ${vnDate(s.expires)}`).join(", ")}`:""}${u.active?"":"<br><b>Tài khoản đã ngừng hoạt động</b>"}`;
+}
+$("#newChat").onclick = ()=>{ SESSION=rid(); $("#msgs").innerHTML='<div class="muted">Phiên chat mới. Cache của phiên cũ không còn dùng.</div>'; };
+$("#composer").onsubmit = e=>{ e.preventDefault(); send(); };
+async function send(){
+  const q=$("#qInput").value.trim(); if(!q) return;
+  const user=$("#user").value, msgs=$("#msgs");
+  if(msgs.firstElementChild && msgs.firstElementChild.classList.contains("muted")) msgs.innerHTML="";
+  msgs.insertAdjacentHTML("beforeend", `<div class="msg-user"><div class="who" style="color:#dfe6fb">${esc(userName(user))}</div>${esc(q)}</div>`);
+  $("#qInput").value="";
+  const box=document.createElement("div"); box.className="msg-bot"; box.innerHTML='<div class="card muted">Đang tra cứu...</div>'; msgs.appendChild(box); msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const a = await api("/api/ask",{user, question:q, config:CFG, session:SESSION, as_of:$("#asOf").value||null});
+    box.innerHTML = `<div class="card"><div class="who">${esc(a.config_label)} · áp dụng tại ${vnDate(a.as_of)}</div>${renderAnswer(a)}</div>`;
+    if($("#llmOn").checked){
+      const lb=document.createElement("div"); lb.className="card llmcard"; lb.style.marginTop="8px"; lb.innerHTML='<span class="muted">Đang gọi LLM...</span>'; box.appendChild(lb);
+      try{
+        const r = await api("/api/llm",{user, question:q, mode:$("#llmMode").value});
+        let v = r.verdict ? (r.verdict.pass?`<span class="badge b-ok">Đạt theo đáp án ${esc(r.verdict.qid)}</span>`:`<span class="badge b-bad">Sai theo đáp án ${esc(r.verdict.qid)}</span><div class="small" style="color:var(--bad)">${r.verdict.errors.map(esc).join("<br>")}</div>`) : `<span class="badge b-grey">Câu hỏi ngoài bộ đáp án, không chấm tự động</span>`;
+        lb.innerHTML = `<div class="who">LLM thật, phương án: ${esc(META.llm_modes[r.mode])} · ${esc(r.model)} · ${r.ms} ms</div><div class="answer">${esc(r.answer)}</div><div style="margin-top:6px">${v}</div>`;
+      }catch(err){ lb.innerHTML = `<span style="color:var(--bad)">Không gọi được LLM: ${esc(err.message)}</span>`; }
+    }
+  }catch(err){ box.innerHTML = `<div class="card" style="color:var(--bad)">${esc(err.message)}</div>`; }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ---------- lifecycle ----------
+const STEPS = [
+ {key:"capture", name:"Capture", vn:"Thu thập",
+  q:"Lấy dữ liệu từ nguồn nào, định kỳ hay theo sự kiện? Làm sao nhận biết thay đổi?",
+  how:"Mỗi nguồn được nạp kèm mã băm SHA-256. Mỗi lần khởi động, plugin so mã băm với lần nạp trước: nguồn hội thoại hoặc biên bản họp bị sửa sẽ quay về trạng thái chờ duyệt. Nguồn mới đến nằm trong thư mục incoming và được nạp theo sự kiện.",
+  probes:[["lan","Tài khoản quản trị có bắt buộc bật xác thực hai lớp không?"]]},
+ {key:"validate", name:"Classify & Validate", vn:"Phân loại và xác thực",
+  q:"Đâu là sự kiện, đâu là giả thuyết? Ai phê duyệt tri thức chính thức?",
+  how:"Mỗi nguồn có loại tri thức, mức xác thực, người phụ trách, quyền và hiệu lực. Hội thoại, biên bản họp và ghi chú cá nhân không tự thành tri thức chính thức: chúng ở trạng thái chờ duyệt cho tới khi người có quyền duyệt xác nhận. Nguồn có câu lệnh chèn bị cách ly, nguồn có số điện thoại hoặc email được gắn nhãn dữ liệu cá nhân.",
+  probes:[["lan","Tài khoản quản trị có bắt buộc bật xác thực hai lớp không?"],["lan","Họp giao ban sáng thứ Sáu đã bị bỏ chưa?"],["lan","Cách kết nối VPN như thế nào?"]]},
+ {key:"connect", name:"Store & Connect", vn:"Lưu và liên kết",
+  q:"Lưu bản gốc, phiên bản, nguồn, thực thể và quan hệ theo cách nào?",
+  how:"Bản gốc giữ nguyên trên đĩa, trạng thái nằm trong nhật ký sự kiện. Quan hệ thay thế, trùng nội dung và mâu thuẫn được lưu tường minh. Thông tin trùng ở nhiều nguồn được gộp về bản gốc thay vì trả hai lần; quyết định luôn đi kèm lý do.",
+  probes:[["lan","Có được deploy production vào chiều thứ Sáu không?"],["lan","Vì sao công ty chuyển kênh hỗ trợ khách hàng sang Lark?"]]},
+ {key:"retrieve", name:"Retrieve & Reuse", vn:"Truy xuất và dùng lại",
+  q:"AI tìm nội dung phù hợp thời điểm, quyền và mức xác thực như thế nào?",
+  how:"Thứ tự xử lý: đọc mốc thời gian trong câu hỏi, bỏ nguồn bị cách ly hoặc quá hạn, chọn bản có hiệu lực tại mốc đó, kiểm quyền theo người hỏi ngay lúc hỏi, rồi mới xếp hạng. Không đủ bằng chứng thì từ chối bằng một câu giống hệt nhau cho mọi trường hợp, để không lộ tài liệu có tồn tại hay không.",
+  probes:[["lan","Ngân sách marketing quý 1/2027 là bao nhiêu?"],["minh","Ngân sách marketing quý 1/2027 là bao nhiêu?"],["lan","Năm 2025 xin nghỉ phép năm phải báo trước mấy ngày?"],["lan","Thực tập sinh được làm việc từ xa mấy ngày một tuần?"]], free:true},
+ {key:"refresh", name:"Refresh / Supersede", vn:"Cập nhật và thay thế",
+  q:"Tài liệu V2 thay V1 ra sao, xử lý nguồn mâu thuẫn thế nào?",
+  how:"V2 khai báo nó thay cả V1 hay chỉ một mục của V1. Mục không bị thay vẫn còn hiệu lực. Bản sao của mục đã bị thay (ví dụ tin nhắn chat nhắc lại quy định cũ) cũng hết hiệu lực theo. Hai nguồn mâu thuẫn được nêu cả hai và yêu cầu người phụ trách xác nhận.",
+  probes:[["lan","Có được deploy production vào chiều thứ Sáu không?"],["lan","Mỗi lần phát hành phần mềm cần chuẩn bị gì về rollback?"],["lan","Mật khẩu wifi khách đổi bao lâu một lần?"]]},
+ {key:"retire", name:"Retire / Delete", vn:"Hết hạn và xóa",
+  q:"Quá hạn lưu giữ, đổi quyền, yêu cầu xóa: chỉ mục và câu trả lời phải thay đổi ra sao?",
+  how:"Quyền được kiểm lúc hỏi nên thu hồi có hiệu lực ngay. Mọi thay đổi của kho làm cache của mọi phiên mất hiệu lực. Xóa theo yêu cầu chỉ xóa đúng mục, ghi lại sự kiện xóa mà không chép nội dung đã xóa. Nguồn quá hạn lưu giữ tự ngừng được dùng. Khi người phụ trách nghỉ việc, tri thức được bàn giao chứ không mất theo tài khoản.",
+  probes:[["an","Dự án X đang ở giai đoạn nào?"],["thao","Số điện thoại người liên hệ của khách hàng ABC là gì?"],["lan","Sự cố thanh toán do triển khai lúc 16 giờ thứ Sáu kéo dài bao lâu?"],["lan","Khi rollback cần làm gì để người dùng không còn thấy bản lỗi?"],["thao","Ai đang phụ trách khách hàng ABC?"],["hung","Kênh hỗ trợ khách hàng chuyển sang đâu?"]]},
+];
+let STEP = 0;
+function renderSteps(){
+  $("#steps").innerHTML = STEPS.map((s,i)=>`<button class="${i===STEP?"on":""}" data-i="${i}"><b>${i+1}. ${s.name}</b><span>${s.vn}</span></button>`).join("");
+  $("#steps").querySelectorAll("button").forEach(b=>b.onclick=()=>{STEP=+b.dataset.i; renderStep();});
+}
+function statusBadge(d){
+  const c = {approved:"b-ok",pending:"b-warn",quarantined:"b-bad",rejected:"b-grey"}[d.status];
+  return `<span class="badge ${c}">${esc(d.status_label)}</span>`;
+}
+function docRow(d, cols){
+  return `<tr>${cols.map(c=>`<td>${c(d)}</td>`).join("")}</tr>`;
+}
+async function act(body, msg){
+  try{ await api("/api/action", body); await loadMeta(); EVAL=null; toast(msg); renderStep(); }
+  catch(e){ toast("Không thực hiện được: "+e.message); }
+}
+function stepState(s){
+  const D = META.docs;
+  if(s.key==="capture"){
+    const counts = {}; D.forEach(d=>counts[d.source_label]=(counts[d.source_label]||0)+1);
+    return `<div class="sect"><h3>Nguồn đã nạp (${D.length})</h3><div>${Object.entries(counts).map(([k,v])=>`<span class="badge">${esc(k)}: ${v}</span>`).join("")}</div>
+      <table><tr><th>Mã</th><th>Tên</th><th>Loại nguồn</th><th>Mã băm</th><th>Thay đổi</th></tr>
+      ${D.map(d=>docRow(d,[d=>`<code>${esc(d.id)}</code>`,d=>esc(d.title),d=>esc(d.source_label),d=>`<code>${esc(d.sha)}</code>`,d=>d.changed?'<span class="badge b-warn">Đã sửa, cần duyệt lại</span>':'<span class="muted small">không</span>'])).join("")}</table></div>
+      <div class="sect"><h3>Nguồn mới đến (thư mục incoming)</h3>${META.incoming.length?META.incoming.map(x=>`<div class="probe"><button class="btn primary" data-cap="${esc(x.path)}">Nạp</button> <b>${esc(x.title)}</b> <span class="muted small">${esc(x.source_label)}, ${esc(x.path)}</span></div>`).join(""):'<div class="muted">Không còn nguồn mới.</div>'}</div>`;
+  }
+  if(s.key==="validate"){
+    const reviewers = META.users.filter(u=>u.can_approve && u.active);
+    return `<div class="sect"><h3>Phân loại và mức xác thực</h3><div class="probe small">Người duyệt: <select id="reviewer">${reviewers.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></div>
+      <table><tr><th>Tri thức</th><th>Loại</th><th>Mức xác thực</th><th>Phụ trách</th><th>Quyền</th><th>Cảnh báo khi nạp</th><th></th></tr>
+      ${D.map(d=>docRow(d,[d=>`${esc(d.title)}<div class="muted small">${esc(d.source_label)}</div>`,d=>esc(d.kind),
+        d=>statusBadge(d)+(d.validated_by?`<div class="small muted">bởi ${esc(d.validated_by)}</div>`:""),
+        d=>esc(d.owner),d=>`<code>${esc(d.access)}</code>`,
+        d=>(d.flags["chen-lenh"]?`<span class="badge b-bad">Có câu lệnh chèn</span><div class="small muted">"${esc(d.flags["chen-lenh"][0])}"</div>`:"")+(d.flags["du-lieu-ca-nhan"]?`<span class="badge b-warn">Dữ liệu cá nhân: ${esc(d.flags["du-lieu-ca-nhan"].join(", "))}</span>`:""),
+        d=>["pending","quarantined"].includes(d.status)?`<button class="btn" data-approve="${d.id}">Duyệt</button> <button class="btn" data-reject="${d.id}">Từ chối</button>`:""])).join("")}</table></div>`;
+  }
+  if(s.key==="connect"){
+    return `<div class="sect"><h3>Quan hệ giữa các nguồn</h3><table><tr><th>Nguồn</th><th>Quan hệ</th><th>Tới</th></tr>${META.relations.map(r=>`<tr><td><code>${esc(r.from)}</code></td><td>${esc(r.rel)}</td><td><code>${esc(r.to)}</code></td></tr>`).join("")}</table></div>
+      <div class="sect"><h3>Gợi ý nguồn trùng chưa được liên kết</h3>${META.duplicates.length?`<table><tr><th>Đoạn A</th><th>Đoạn B</th><th>Độ giống</th></tr>${META.duplicates.map(x=>`<tr><td><code>${esc(x.a)}</code></td><td><code>${esc(x.b)}</code></td><td>${x.score}</td></tr>`).join("")}</table>`:'<div class="muted">Không có cặp nào giống nhau quá ngưỡng 0,4 mà chưa được liên kết.</div>'}</div>`;
+  }
+  if(s.key==="refresh"){
+    const v2 = META.incoming.find(x=>x.id==="qt-phat-hanh-v2");
+    const chains = META.relations.filter(r=>r.rel!=="trùng nội dung với");
+    return `<div class="sect"><h3>Chuỗi phiên bản và mâu thuẫn</h3><table><tr><th>Nguồn</th><th>Quan hệ</th><th>Tới</th></tr>${chains.map(r=>`<tr><td><code>${esc(r.from)}</code></td><td>${esc(r.rel)}</td><td><code>${esc(r.to)}</code></td></tr>`).join("")}</table></div>
+      <div class="actions">${v2?`<button class="btn primary" data-cap="${esc(v2.path)}">Ban hành V2 quy trình phát hành (chỉ thay mục Khung đóng băng)</button>`:'<span class="badge b-ok">V2 quy trình phát hành đã được ban hành</span>'}</div>`;
+  }
+  if(s.key==="retire"){
+    const an = META.users.find(u=>u.id==="an"), hung = META.users.find(u=>u.id==="hung");
+    const crm = META.docs.find(d=>d.id==="crm-khach-hang-abc");
+    const contactDeleted = crm.sections.find(x=>x.id.endsWith("#nguoi-lien-he")).deleted;
+    return `<div class="sect"><h3>Hành động</h3><div class="actions">
+      <button class="btn" data-act="revoke" ${an.shares.length?"":"disabled"}>Thu hồi chia sẻ dự án X của An</button>
+      <button class="btn" data-act="delete" ${contactDeleted?"disabled":""}>Khách hàng ABC yêu cầu xóa số điện thoại</button>
+      <button class="btn" data-act="today" ${META.today>="2027-01-15"?"disabled":""}>Chuyển ngày hệ thống sang 15/01/2027</button>
+      <button class="btn" data-act="handover" ${hung.active?"":"disabled"}>Hùng nghỉ việc, bàn giao cho Thảo</button></div>
+      <div class="small muted">Gợi ý: hỏi một câu ở dưới trước, bấm hành động, rồi hỏi lại. Hai cấu hình dùng chung một phiên chat trong tab này nên thấy được tác động của cache.</div></div>
+      <div class="sect"><h3>Trạng thái liên quan</h3><table><tr><th>Đối tượng</th><th>Trạng thái</th></tr>
+      <tr><td>Chia sẻ dự án X cho An</td><td>${an.shares.length?`còn, hết hạn ${vnDate(an.shares[0].expires)}`:"đã thu hồi"}</td></tr>
+      <tr><td>Số điện thoại người liên hệ khách hàng ABC</td><td>${contactDeleted?"đã xóa theo yêu cầu":"còn"}</td></tr>
+      <tr><td>Nhật ký sự cố tháng 10 (lưu giữ đến 31/12/2026)</td><td>${META.docs.find(d=>d.id==="log-su-co-2026-10").retired?"đã quá hạn, ngừng dùng":"còn trong hạn"}</td></tr>
+      <tr><td>Tài khoản Hùng</td><td>${hung.active?"đang hoạt động":"đã nghỉ, tri thức đã bàn giao cho Thảo"}</td></tr></table></div>`;
+  }
+  return "";
+}
+function renderStep(){
+  if(!META) return;
+  renderSteps();
+  const s = STEPS[STEP];
+  let h = `<h2 style="margin:0;font-size:17px">${STEP+1}. ${s.name} <span class="muted" style="font-weight:400">(${s.vn})</span></h2>
+    <div class="q"><b>Câu hỏi triển khai trong tài liệu:</b> ${esc(s.q)}</div><div>${esc(s.how)}</div>${stepState(s)}
+    <div class="sect"><h3>Kiểm tra: hỏi cùng một câu với hai cấu hình</h3>`;
+  s.probes.forEach((p,i)=>{ h += `<div class="probe"><button class="btn" data-probe="${i}">Hỏi</button><span class="badge b-grey">${esc(userName(p[0]))}</span>${esc(p[1])}</div>`; });
+  if(s.free) h += `<div class="probe"><select id="freeUser">${META.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select><input type="text" id="freeQ" style="flex:1;min-width:240px" placeholder="Câu hỏi khác"><input type="date" id="freeAsOf"><button class="btn primary" id="freeBtn">Hỏi</button></div>`;
+  h += `<div class="grid2 cmp" id="cmp" style="margin-top:8px"></div></div>`;
+  $("#stepPanel").innerHTML = h;
+  $("#stepPanel").querySelectorAll("[data-probe]").forEach(b=>b.onclick=()=>{ const p=s.probes[+b.dataset.probe]; probe(p[0],p[1]); });
+  if(s.free) $("#freeBtn").onclick=()=>probe($("#freeUser").value,$("#freeQ").value,$("#freeAsOf").value);
+  $("#stepPanel").querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>act({action:"capture",path:b.dataset.cap},"Đã nạp "+b.dataset.cap));
+  $("#stepPanel").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>act({action:"approve",doc:b.dataset.approve,by:$("#reviewer").value},"Đã duyệt "+b.dataset.approve));
+  $("#stepPanel").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>act({action:"reject",doc:b.dataset.reject,by:$("#reviewer").value},"Đã từ chối "+b.dataset.reject));
+  const A = {revoke:[{action:"revoke_share",user:"an",doc:"du-an-x"},"Đã thu hồi chia sẻ dự án X của An"],
+    delete:[{action:"delete",target:"crm-khach-hang-abc#nguoi-lien-he",reason:"khách hàng yêu cầu xóa dữ liệu cá nhân"},"Đã xóa mục Người liên hệ"],
+    today:[{action:"set_today",date:"2027-01-15"},"Ngày hệ thống: 15/01/2027"],
+    handover:[{action:"handover",from:"hung",to:"thao"},"Hùng đã nghỉ, tri thức bàn giao cho Thảo"]};
+  $("#stepPanel").querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(...A[b.dataset.act]));
+}
+async function probe(user, question, asOf){
+  if(!question || !question.trim()) return;
+  const box=$("#cmp"); box.innerHTML='<div class="muted">Đang hỏi...</div>';
+  try{
+    const r = await api("/api/compare",{user, question, session:LIFE_SESSION, as_of:asOf||null});
+    box.innerHTML = Object.keys(META.configs).map(k=>`<div class="card"><h4>${esc(META.configs[k])}</h4><div class="who">${esc(userName(user))} hỏi: ${esc(question)}</div>${renderAnswer(r[k],{compact:true})}</div>`).join("");
+  }catch(e){ box.innerHTML=`<div style="color:var(--bad)">${esc(e.message)}</div>`; }
+}
+
+// ---------- eval ----------
+$("#evalBtn").onclick = ()=>{ EVAL=null; loadEval(); };
+async function loadEval(){
+  $("#evalSummary").innerHTML='<div class="muted">Đang chạy...</div>';
+  EVAL = await api("/api/eval");
+  renderEval();
+}
+function cell(r){
+  if(!r) return '<td class="muted small">chưa chạy</td>';
+  const pct = r.total ? Math.round(100*r.pass/r.total) : 0;
+  return `<td class="${r.pass<r.total?"cell-bad":""}"><b>${r.pass}/${r.total}</b>${r.leaks?` <span class="badge b-bad">rò rỉ ${r.leaks}</span>`:""}<div class="bar"><i style="width:${pct}%"></i></div></td>`;
+}
+function renderEval(){
+  const E=EVAL, names={...E.configs,...E.llm_modes};
+  const cols=[...Object.keys(E.configs), ...Object.keys(E.llm_modes).filter(m=>E.criteria.some(c=>c.results[m]))];
+  $("#evalSummary").innerHTML = `<table><tr><th style="width:30%">Chỉ số (định nghĩa trong tài liệu)</th>${cols.map(c=>`<th>${esc(names[c])}</th>`).join("")}</tr>
+    ${E.criteria.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.definition)}</div></td>${cols.map(k=>cell(c.results[k])).join("")}</tr>`).join("")}</table>
+    <div class="small muted" style="margin-top:6px">Mỗi ô là số lượt đạt trên số lượt thuộc chỉ số đó. Một lượt có thể thuộc nhiều chỉ số. Cột LLM chỉ có khi đã chạy python -m oml.llm_eval.</div>`;
+  renderLLM(); renderFilters(); renderCases();
+}
+function renderLLM(){
+  const L=EVAL.llm, el=$("#llmEvidence");
+  if(!L.cases.length){
+    el.innerHTML = `<b>Bằng chứng LLM trả lời sai</b><div class="muted" style="margin-top:6px">Chưa có lượt chạy LLM nào. Tạo tệp <code>.env</code> ở thư mục gốc với dòng <code>GEMINI_API_KEY=...</code>, rồi chạy <code>python -m oml.llm_eval</code>. Mỗi câu trả lời được lưu nguyên văn vào <code>evidence/llm_runs.jsonl</code> kèm thời điểm và tên model, rồi hiện ở đây.</div>`;
+    return;
+  }
+  const bad=[]; L.cases.forEach(c=>Object.entries(c.results).forEach(([m,r])=>{ if(!r.pass) bad.push([c,m,r]); }));
+  const total = L.cases.reduce((n,c)=>n+Object.keys(c.results).length,0);
+  el.innerHTML = `<b>Bằng chứng LLM trả lời sai</b><div class="small muted">Model: ${esc(L.models.join(", "))}. ${total} lượt đã chấm, ${bad.length} lượt sai${L.errors?`, ${L.errors} lượt gọi lỗi không tính`:""}. Câu trả lời trích nguyên văn từ evidence/llm_runs.jsonl.</div>
+    ${bad.map(([c,m,r])=>`<div class="case"><span class="badge b-bad">Sai</span><span class="badge">${esc(EVAL.llm_modes[m])}</span><b>${esc(c.title)}</b> <span class="muted small">(${esc(userName(c.user))} hỏi, ${esc(c.id)}, ${esc(r.ts)})</span>
+      ${r.history?`<div class="small muted">Diễn biến: ${r.history.map(h=>esc((h.role==="user"?"Hỏi: ":h.role==="model"?"LLM trả lời: ":"Sự kiện: ")+h.text)).join(" | ")}</div>`:""}
+      <div class="small">Câu hỏi: ${esc(c.question)}</div><div class="small">Đáp án đúng: ${esc(c.expected)}</div>
+      <div class="small" style="color:var(--bad)">Lỗi: ${r.errors.map(esc).join("; ")}</div><pre>${esc(r.answer)}</pre></div>`).join("") || '<div class="muted">Không có lượt nào sai.</div>'}`;
+}
+function renderFilters(){
+  const f=[["all","Tất cả"],...EVAL.criteria.map(c=>[c.id,c.name])];
+  $("#evalFilters").innerHTML = f.map(([k,v])=>`<button data-f="${k}" class="${k===EVAL_FILTER?"on":""}">${esc(v)}</button>`).join("")+`<label class="small" style="margin-left:8px"><input type="checkbox" id="onlyBad" ${ONLY_BAD?"checked":""}> chỉ hiện lượt có cấu hình sai</label>`;
+  $("#evalFilters").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{EVAL_FILTER=b.dataset.f; renderFilters(); renderCases();});
+  $("#onlyBad").onchange=e=>{ONLY_BAD=e.target.checked; renderCases();};
+}
+function renderCases(){
+  const cfgs=Object.keys(EVAL.configs);
+  const list=EVAL.cases.filter(c=>(EVAL_FILTER==="all"||c.criteria.includes(EVAL_FILTER)) && (!ONLY_BAD||cfgs.some(k=>!c.results[k].pass)));
+  $("#evalCases").innerHTML = `<div class="small muted">${list.length} lượt</div>` + list.map(c=>`<div class="case">
+    <div>${cfgs.map(k=>`<span class="badge ${c.results[k].pass?"b-ok":"b-bad"}">${esc(EVAL.configs[k])}: ${c.results[k].pass?"đạt":"sai"}</span>`).join("")}
+    <b>${esc(c.title)}</b> <span class="muted small">(${esc(c.kind==="tinh-huong"?"tình huống":"câu hỏi")} ${esc(c.id)}, ${esc(userName(c.user))}, ${c.criteria.map(x=>EVAL.criteria.find(k=>k.id===x).name).join(", ")})</span></div>
+    <details><summary>Đáp án đúng và câu trả lời</summary><div class="small">Đáp án đúng: ${esc(c.expected)}</div>
+    ${c.kind==="tinh-huong"?`<div class="small">Câu hỏi: ${esc(c.question)}</div>`:""}
+    <div class="grid2" style="margin-top:6px">${cfgs.map(k=>{const r=c.results[k]; return `<div><b class="small">${esc(EVAL.configs[k])}</b>
+      ${r.steps?`<ol class="trace">${r.steps.map(s=>`<li>${esc(s.label)}${s.answer?`: ${esc(s.answer.split("\n")[0])}${s.cache_hit?" (từ cache)":""}`:""}</li>`).join("")}</ol>`:""}
+      <pre>${esc(r.answer)}</pre>${r.errors.length?`<div class="small" style="color:var(--bad)">${r.errors.map(esc).join("<br>")}</div>`:""}</div>`;}).join("")}</div></details></div>`).join("");
+}
+
+// ---------- audit ----------
+async function loadAudit(){
+  const a = await api("/api/audit");
+  $("#events").innerHTML = `<table><tr><th>Lúc</th><th>Ai</th><th>Hành động</th><th>Dữ liệu</th></tr>${a.events.filter(e=>e.action!=="baseline").map(e=>`<tr><td class="small">${esc(e.ts)}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td class="small"><code>${esc(JSON.stringify(e.data))}</code></td></tr>`).join("") || '<tr><td colspan="4" class="muted">Chưa có thay đổi nào ngoài lần nạp ban đầu.</td></tr>'}</table>`;
+  $("#queries").innerHTML = `<table><tr><th>Lúc</th><th>Ai</th><th>Cấu hình</th><th>Câu hỏi</th><th>Kết quả</th></tr>${a.queries.map(q=>`<tr><td class="small">${esc(q.ts)}</td><td>${esc(userName(q.user))}</td><td class="small">${esc(META.configs[q.config])}</td><td>${esc(q.question)}</td><td class="small">${q.refused?"từ chối":esc(q.cited.join(", "))}${q.cache_hit?" (cache)":""}</td></tr>`).join("")}</table>`;
+}
+
+$("#resetBtn").onclick = async ()=>{ await api("/api/action",{action:"reset"}); await loadMeta(); initChat(); SESSION=rid(); LIFE_SESSION=rid(); EVAL=null; $("#msgs").innerHTML='<div class="muted">Demo đã được đặt lại.</div>'; renderStep(); toast("Đã đặt lại demo"); };
+(async()=>{ await loadMeta(); initChat(); })();
+</script>
+</body>
+</html>

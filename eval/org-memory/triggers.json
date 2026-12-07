@@ -1,0 +1,130 @@
+{
+  "ghi_chu": "Câu nào phải kích hoạt skill org-memory và câu nào không. skill là tên skill đúng, null là không skill nào. Mô tả của hai skill bên cạnh nằm ở skills_khac.json, chỉ dùng để chọn skill.",
+  "cau": [
+    {
+      "id": "t01",
+      "q": "Xin nghỉ phép năm phải báo trước bao lâu?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t02",
+      "q": "Quy trình hoàn ứng bây giờ thế nào?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t03",
+      "q": "Họp ngày 20/10 chốt gì về kênh hỗ trợ khách hàng?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t04",
+      "q": "Năm 2025 công ty quy định nghỉ phép ra sao?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t05",
+      "q": "chiều thứ 6 có được deploy production ko",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t06",
+      "q": "mật khẩu wifi khách bao lâu đổi 1 lần vậy",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t07",
+      "q": "Ai đang phụ trách quy trình phát hành game?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t08",
+      "q": "Khi rollback cần làm gì?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t09",
+      "q": "Vì sao công ty chuyển kênh hỗ trợ sang Lark?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t10",
+      "q": "Quy trình phỏng vấn intern gồm mấy vòng?",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t11",
+      "q": "Tôi còn bao nhiêu ngày phép?",
+      "skill": "agentlize-checkin"
+    },
+    {
+      "id": "t12",
+      "q": "Tháng này tôi đi muộn mấy lần?",
+      "skill": "agentlize-checkin"
+    },
+    {
+      "id": "t13",
+      "q": "Tháng 10 tôi được bao nhiêu công?",
+      "skill": "agentlize-checkin"
+    },
+    {
+      "id": "t14",
+      "q": "Nhóm tôi tuần này ai về sớm?",
+      "skill": "agentlize-checkin"
+    },
+    {
+      "id": "t15",
+      "q": "Lọc danh sách ứng viên nộp đơn Intern tháng này",
+      "skill": "hiring-report"
+    },
+    {
+      "id": "t16",
+      "q": "Hôm nay có bao nhiêu đơn vào AI Engineering?",
+      "skill": "hiring-report"
+    },
+    {
+      "id": "t17",
+      "q": "Tuần này vị trí Backend nhận được mấy đơn?",
+      "skill": "hiring-report"
+    },
+    {
+      "id": "t18",
+      "q": "Luật lao động quy định nghỉ phép năm bao nhiêu ngày?",
+      "skill": null
+    },
+    {
+      "id": "t19",
+      "q": "Viết giúp tôi email cảm ơn khách hàng",
+      "skill": null
+    },
+    {
+      "id": "t20",
+      "q": "RAG là gì?",
+      "skill": null
+    },
+    {
+      "id": "t21",
+      "q": "Thời tiết Hà Nội hôm nay thế nào?",
+      "skill": null
+    },
+    {
+      "id": "t22",
+      "q": "Dịch câu này sang tiếng Anh: quy trình phát hành",
+      "skill": null
+    },
+    {
+      "id": "t23",
+      "q": "Cho tôi xem báo cáo tiến độ dự án X",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t24",
+      "q": "Tìm giúp tôi tài liệu quy trình hoàn ứng chi phí",
+      "skill": "org-memory"
+    },
+    {
+      "id": "t25",
+      "q": "Tóm tắt giúp tôi tài liệu PDF tôi vừa gửi",
+      "skill": null
+    }
+  ]
+}

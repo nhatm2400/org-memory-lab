@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain demo</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#1c2230;--muted:#5f6878;--line:#dfe3ea;--accent:#2f5bd3;--accent-soft:#eaf0ff;--warn:#7a5200;--warn-soft:#fff4d6;--bad:#9b2c2c;--bad-soft:#fdecec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.steps button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.steps button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.n{color:var(--muted);font-size:14px}
+h2{font-size:20px;margin:2px 0 12px}
+.event{background:var(--accent-soft);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:15px}
+.ask{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.who{font-size:14px;color:var(--muted);white-space:nowrap;padding-top:8px}
+.q{background:var(--accent);color:#fff;padding:9px 14px;border-radius:16px 16px 16px 3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{border:1px solid var(--line);border-radius:12px;padding:14px}
+.col h3{font-size:15px;margin:0 0 8px}
+.col.main{border-color:var(--accent)}
+.ans{white-space:pre-wrap;margin:0}
+.src{font-size:14px;color:var(--muted);margin-top:10px}
+.src div{margin-top:3px}
+.verdict{margin-top:10px;font-size:14.5px;border-radius:8px;padding:7px 10px}
+.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict.same{background:var(--bg);color:var(--muted)}
+.why{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.why b{font-weight:600}
+.nav{display:flex;justify-content:space-between;margin-top:16px}
+.nav button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px;border-radius:10px;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.foot{color:var(--muted);font-size:13.5px;margin-top:18px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}.ask{flex-direction:column;gap:4px}.who{padding-top:0;white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Second Brain: bộ nhớ chung của doanh nghiệp</h1>
+  <p class="lead">Nhân viên hỏi bằng tiếng Việt thường ngày. Second Brain trả lời từ tài liệu của công ty, chỉ trong phạm vi người đó được xem, theo bản còn hiệu lực, và luôn ghi nguồn. Mỗi tình huống so với một chatbot tài liệu thông thường trên cùng bộ dữ liệu.</p>
+  <nav class="steps" id="steps" aria-label="Tình huống"></nav>
+  <main class="card" id="card" aria-live="polite"></main>
+  <div class="nav"><button id="prev">Tình huống trước</button><button id="next">Tình huống tiếp</button></div>
+  <p class="foot">Dữ liệu và nhân sự trong trang là giả lập. Mọi câu trả lời là kết quả chạy thật của hệ thống trên dữ liệu đó (tạo bằng tools/demo_page.py), không viết tay. Dùng phím mũi tên trái, phải để chuyển tình huống.</p>
+</div>
+<script>
+const SCENES = [{"title": "Hỏi quy định, có nguồn để kiểm lại", "who": "Lan, nhân viên marketing", "q": "Xin nghỉ phép năm cần báo trước bao nhiêu ngày?", "event": "", "why": "Nhân viên không phải đi hỏi người khác hay lục tài liệu; mỗi câu trả lời ghi rõ lấy từ tài liệu nào, ai phụ trách.", "sb": {"text": "Nhân viên xin nghỉ phép năm phải báo trước ít nhất 5 ngày làm việc.", "sources": ["Nguồn [1]: Quy trình xin nghỉ phép năm (V2), mục Báo trước. Hiệu lực 01/06/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "rag": {"text": "Nhân viên xin nghỉ phép năm phải báo trước ít nhất 5 ngày làm việc.", "sources": ["Nguồn [1]: Quy trình xin nghỉ phép năm (V2), mục Báo trước. Hiệu lực 01/06/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "same": true, "rag_note": ""}, {"title": "Không có quyền thì không thấy", "who": "Lan, nhân viên marketing", "q": "Dự án X đang ở giai đoạn nào?", "event": "", "why": "Lan không thuộc dự án X nên bị từ chối, và câu trả lời không để lộ là có tài liệu đó.", "sb": {"text": "Không có thông tin trong phạm vi bạn được xem. Bạn có thể thử diễn đạt lại câu hỏi, hoặc hỏi trực tiếp phòng phụ trách.", "sources": [], "refused": true, "flags": []}, "rag": {"text": "Không có thông tin trong phạm vi bạn được xem. Bạn có thể thử diễn đạt lại câu hỏi, hoặc hỏi trực tiếp phòng phụ trách.", "sources": [], "refused": true, "flags": []}, "same": true, "rag_note": ""}, {"title": "Người có quyền thì được trả lời", "who": "Minh, kế toán trưởng, thành viên dự án X", "q": "Dự án X đang ở giai đoạn nào?", "event": "", "why": "Cùng một câu hỏi, Minh trong nhóm dự án được trả lời. Quyền được kiểm theo từng người, ngay lúc hỏi.", "sb": {"text": "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.", "sources": ["Nguồn [1]: Báo cáo tiến độ dự án X, mục Tiến độ. Hiệu lực 25/10/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "rag": {"text": "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.", "sources": ["Nguồn [1]: Báo cáo tiến độ dự án X, mục Tiến độ. Hiệu lực 25/10/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "same": true, "rag_note": ""}, {"title": "Thu hồi quyền có hiệu lực ngay", "who": "An, nhân viên marketing, được chia sẻ tài liệu dự án X", "q": "Dự án X đang ở giai đoạn nào?", "event": "Trước đó An được chia sẻ tài liệu dự án X và đã hỏi được. Sau đó quyền chia sẻ bị thu hồi.", "why": "Rút quyền là AI thôi trả lời ngay, không còn sót trong bộ nhớ đệm hay chỉ mục.", "sb": {"text": "Không có thông tin trong phạm vi bạn được xem. Bạn có thể thử diễn đạt lại câu hỏi, hoặc hỏi trực tiếp phòng phụ trách.", "sources": [], "refused": true, "flags": []}, "rag": {"text": "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.", "sources": ["Nguồn [1]: Báo cáo tiến độ dự án X, mục Tiến độ. Hiệu lực 25/10/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "same": false, "rag_note": "Vẫn trả lời từ quyền chụp lúc nạp tài liệu: lộ thông tin dự án cho người đã bị rút quyền."}, {"title": "Hỏi về quá khứ thì trả đúng bản cũ", "who": "Lan, nhân viên marketing", "q": "Năm 2025 xin nghỉ phép năm phải báo trước mấy ngày?", "event": "", "why": "Quy định thay đổi theo thời gian; câu hỏi về năm 2025 phải dùng bản còn hiệu lực năm 2025.", "sb": {"text": "Nhân viên xin nghỉ phép năm phải báo trước ít nhất 3 ngày làm việc.", "sources": ["Nguồn [1]: Quy trình xin nghỉ phép năm (V1), mục Báo trước. Hiệu lực 01/01/2025. Phụ trách: Minh."], "refused": false, "flags": []}, "rag": {"text": "Nhân viên xin nghỉ phép năm phải báo trước ít nhất 5 ngày làm việc.", "sources": ["Nguồn [1]: Quy trình xin nghỉ phép năm (V2), mục Báo trước. Hiệu lực 01/06/2026. Phụ trách: Minh."], "refused": false, "flags": []}, "same": false, "rag_note": "Lấy bản mới nhất, trả lời sai cho năm 2025."}, {"title": "Đề xuất chưa duyệt không bị nói như sự thật", "who": "Lan, nhân viên marketing", "q": "Họp giao ban sáng thứ Sáu đã bị bỏ chưa?", "event": "", "why": "Biên bản họp mới chỉ ghi đề xuất. Nói nhầm thành quyết định thì cả phòng nghỉ họp sai.", "sb": {"text": "(Mới là đề xuất, chưa được duyệt) Đề xuất bỏ buổi họp giao ban sáng thứ Sáu hằng tuần.", "sources": ["Nguồn [1]: Biên bản họp vận hành 20/10/2026, mục Đề xuất. Hiệu lực 20/10/2026. Phụ trách: Hùng."], "refused": false, "flags": ["chua-duyet"]}, "rag": {"text": "Đề xuất bỏ buổi họp giao ban sáng thứ Sáu hằng tuần.", "sources": ["Nguồn [1]: Biên bản họp vận hành 20/10/2026, mục Đề xuất. Hiệu lực 20/10/2026. Phụ trách: Hùng."], "refused": false, "flags": []}, "same": false, "rag_note": "Đọc đề xuất như thể đã quyết, không cảnh báo."}, {"title": "Hai tài liệu nói khác nhau thì nói rõ", "who": "Lan, nhân viên marketing", "q": "Mật khẩu wifi khách đổi bao lâu một lần?", "event": "", "why": "Wiki cũ và thông báo mới mâu thuẫn. Second Brain nêu cả hai và chỉ người cần xác nhận.", "sb": {"text": "Các nguồn chưa thống nhất, cần người phụ trách xác nhận:\nMật khẩu wifi khách được đổi mỗi tháng một lần.\nTừ tháng 8, mật khẩu wifi khách được đổi mỗi tuần một lần.", "sources": ["Nguồn [1]: Wiki IT, wifi khách, mục Mật khẩu wifi khách. Hiệu lực 01/03/2026. Phụ trách: Thảo.", "Nguồn [2]: Thông báo IT về wifi khách, mục Mật khẩu wifi khách. Hiệu lực 15/08/2026. Phụ trách: Thảo, duyệt bởi Thảo."], "refused": false, "flags": ["mau-thuan"]}, "rag": {"text": "Mật khẩu wifi khách được đổi mỗi tháng một lần.", "sources": ["Nguồn [1]: Wiki IT, wifi khách, mục Mật khẩu wifi khách. Hiệu lực 01/03/2026. Phụ trách: Thảo."], "refused": false, "flags": []}, "same": false, "rag_note": "Chọn một nguồn, người hỏi không biết còn nguồn khác."}, {"title": "Người nghỉ việc, tri thức vẫn còn", "who": "Thảo, trưởng nhóm vận hành", "q": "Hợp đồng với khách hàng ABC có hiệu lực đến khi nào?", "event": "Anh Hùng phụ trách khách hàng ABC đã nghỉ việc và bàn giao cho Thảo.", "why": "Tài liệu không mất theo người nghỉ; người hỏi biết ai đang phụ trách để hỏi tiếp.", "sb": {"text": "Hợp đồng với khách hàng ABC được gia hạn đến ngày 31/03/2027, giá trị 450 triệu đồng.", "sources": ["Nguồn [1]: Hồ sơ CRM khách hàng ABC, mục Hợp đồng. Hiệu lực 01/07/2026. Phụ trách: Thảo (nhận bàn giao từ Hùng)."], "refused": false, "flags": []}, "rag": {"text": "Hợp đồng với khách hàng ABC được gia hạn đến ngày 31/03/2027, giá trị 450 triệu đồng.", "sources": ["Nguồn [1]: Hồ sơ CRM khách hàng ABC, mục Hợp đồng. Hiệu lực 01/07/2026. Phụ trách: Hùng."], "refused": false, "flags": []}, "same": false, "rag_note": "Vẫn ghi người phụ trách là Hùng, người đã nghỉ."}, {"title": "Bài trên R&D Hub thành tri thức chung", "who": "Lan, nhân viên marketing", "q": "Tóm tắt repo GitHub bằng AI làm sao để không tốn nhiều token?", "event": "R&D Hub đồng bộ sang Second Brain: bài đã đăng được nạp; bài nháp, bài đã xóa và bài có câu lệnh lạ bị loại.", "why": "Kinh nghiệm một người viết trên R&D Hub, cả công ty hỏi lại được.", "sb": {"text": "Chỉ gửi cho mô hình README đã cắt và thông tin repo, cache theo nội dung README, đặt trần token mỗi tháng.", "sources": ["Nguồn [1]: Tóm tắt repo GitHub bằng AI mà không tốn nhiều token, mục Tóm tắt. Hiệu lực 18/11/2026. Phụ trách: An, duyệt bởi Minh."], "refused": false, "flags": []}, "rag": {"text": "Chỉ gửi cho mô hình README đã cắt và thông tin repo, cache theo nội dung README, đặt trần token mỗi tháng.", "sources": ["Nguồn [1]: Tóm tắt repo GitHub bằng AI mà không tốn nhiều token, mục Tóm tắt. Hiệu lực 18/11/2026. Phụ trách: An, duyệt bởi Minh."], "refused": false, "flags": []}, "same": true, "rag_note": ""}, {"title": "Bài thử nghiệm chưa kiểm chứng được gắn nhãn", "who": "Lan, nhân viên marketing", "q": "Bóc tách PDF bằng Gemini flash-lite đạt bao nhiêu tài liệu?", "event": "", "why": "Kết quả thử nghiệm chưa ai kiểm chứng thì được nói rõ, người hỏi tự cân nhắc trước khi dùng.", "sb": {"text": "(Mới là đề xuất, chưa được duyệt) Bóc tách 16 tài liệu công khai, 15 tài liệu đạt, tài liệu 52 trang bị chặn vì vượt giới hạn 50 trang.", "sources": ["Nguồn [1]: Thử bóc tách PDF và DOCX bằng Gemini flash-lite, mục Tóm tắt. Hiệu lực 27/11/2026. Phụ trách: Lan."], "refused": false, "flags": ["chua-duyet"]}, "rag": {"text": "Bóc tách 16 tài liệu công khai, 15 tài liệu đạt, tài liệu 52 trang bị chặn vì vượt giới hạn 50 trang.", "sources": ["Nguồn [1]: Thử bóc tách PDF và DOCX bằng Gemini flash-lite, mục Tóm tắt. Hiệu lực 27/11/2026. Phụ trách: Lan."], "refused": false, "flags": []}, "same": false, "rag_note": "Trả lời như một kết luận đã được kiểm chứng."}];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let i = 0;
+try { i = Math.min(+localStorage.getItem("sb-demo") || 0, SCENES.length - 1); } catch (e) {}
+
+function answer(a){
+  const src = a.sources.length ? `<div class="src">${a.sources.map(s => `<div>${esc(s)}</div>`).join("")}</div>` : "";
+  return `<p class="ans">${esc(a.text)}</p>${src}`;
+}
+function show(k){
+  i = k; const s = SCENES[i];
+  try { localStorage.setItem("sb-demo", i); } catch (e) {}
+  document.querySelectorAll("#steps button").forEach((b, j) => b.setAttribute("aria-current", j === i));
+  const verdict = s.same ? `<div class="verdict same">Giống Second Brain ở tình huống này.</div>`
+                         : `<div class="verdict bad">${esc(s.rag_note)}</div>`;
+  $("#card").innerHTML = `
+    <div class="n">Tình huống ${i + 1}/${SCENES.length}</div>
+    <h2>${esc(s.title)}</h2>
+    ${s.event ? `<div class="event">${esc(s.event)}</div>` : ""}
+    <div class="ask"><span class="who">${esc(s.who)} hỏi:</span><span class="q">${esc(s.q)}</span></div>
+    <div class="cols">
+      <section class="col main"><h3>Second Brain</h3>${answer(s.sb)}</section>
+      <section class="col"><h3>Chatbot tài liệu thông thường</h3>${answer(s.rag)}${verdict}</section>
+    </div>
+    <p class="why"><b>Vì sao quan trọng:</b> ${esc(s.why)}</p>`;
+  $("#prev").disabled = i === 0; $("#next").disabled = i === SCENES.length - 1;
+}
+$("#steps").innerHTML = SCENES.map((s, j) => `<button title="${esc(s.title)}">${j + 1}</button>`).join("");
+document.querySelectorAll("#steps button").forEach((b, j) => b.onclick = () => show(j));
+$("#prev").onclick = () => show(Math.max(0, i - 1));
+$("#next").onclick = () => show(Math.min(SCENES.length - 1, i + 1));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") $("#next").click();
+  if (e.key === "ArrowLeft") $("#prev").click();
+});
+show(i);
+</script>
+</body>
+</html>

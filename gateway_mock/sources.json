@@ -1,0 +1,17 @@
+{
+  "email_domains": ["appota.com"],
+  "clients": {
+    "tho-than": ["cong-khai", "noi-bo"],
+    "khac": ["cong-khai"]
+  },
+  "sources": {
+    "kb.oml-tra-cuu": {
+      "description": "Second Brain: quy định, quy trình, quyết định nội bộ, theo bản còn hiệu lực, có trích nguồn",
+      "url": "http://127.0.0.1:8801/query",
+      "data_class": "noi-bo",
+      "account_link": true,
+      "per_minute": 10,
+      "key_env": "OML_SOURCE_KEY"
+    }
+  }
+}

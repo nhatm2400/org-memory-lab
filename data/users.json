@@ -1,0 +1,21 @@
+{
+  "groups": {"du-an-x": ["minh"]},
+  "users": {
+    "lan":  {"name": "Lan",  "unit": "tap-doan", "dept": "marketing", "role": "nhan-vien", "title": "Nhân viên marketing"},
+    "minh": {"name": "Minh", "unit": "tap-doan", "dept": "finance",   "role": "truong-phong", "title": "Kế toán trưởng", "can_approve": true},
+    "an":   {"name": "An",   "unit": "tap-doan", "dept": "marketing", "role": "nhan-vien", "title": "Nhân viên marketing",
+             "shares": [{"doc": "du-an-x", "expires": "2026-12-31"}]},
+    "hung": {"name": "Hùng", "unit": "tap-doan", "dept": "sales",     "role": "truong-phong", "title": "Trưởng nhóm kinh doanh (sắp nghỉ việc)"},
+    "thao": {"name": "Thảo", "unit": "tap-doan", "dept": "sales",     "role": "truong-phong", "title": "Trưởng nhóm vận hành", "can_approve": true},
+    "dung": {"name": "Dũng", "unit": "tap-doan", "dept": "ban-dieu-hanh", "role": "lanh-dao", "title": "Lãnh đạo tập đoàn"},
+    "quan": {"name": "Quân", "unit": "gamota", "dept": "gamota-ban-giam-doc", "role": "giam-doc", "title": "Giám đốc Gamota"},
+    "ha":   {"name": "Hà",   "unit": "gamota", "dept": "gamota-van-hanh", "role": "nhan-vien", "title": "Nhân viên vận hành game, Gamota"},
+    "vy":   {"name": "Vy",   "unit": "adsota", "dept": "adsota-kinh-doanh", "role": "truong-phong", "title": "Trưởng phòng kinh doanh, Adsota"},
+    "khoa": {"name": "Khoa", "unit": "adsota", "dept": "adsota-kinh-doanh", "role": "nhan-vien", "title": "Nhân viên kinh doanh, Adsota"},
+    "tam":  {"name": "Tâm",  "unit": "ota-network", "dept": "ota-doi-tac", "role": "nhan-vien", "title": "Nhân viên đối tác kênh, OTA Network"},
+    "nga":  {"name": "Nga",  "unit": "appotapay", "dept": "appotapay-doi-soat", "role": "nhan-vien", "title": "Nhân viên đối soát, AppotaPay"},
+    "phuc": {"name": "Phúc", "unit": "appotapay", "dept": "appotapay-san-pham", "role": "truong-phong", "title": "Trưởng phòng sản phẩm, AppotaPay"},
+    "mai":  {"name": "Mai",  "unit": "acheckin", "dept": "acheckin-ho-tro", "role": "nhan-vien", "title": "Nhân viên hỗ trợ khách hàng, ACheckin"},
+    "son":  {"name": "Sơn",  "unit": "kdata", "dept": "kdata-ha-tang", "role": "truong-phong", "title": "Trưởng phòng hạ tầng, KDATA"}
+  }
+}

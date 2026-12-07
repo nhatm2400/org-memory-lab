@@ -1,0 +1,269 @@
+﻿{
+    "acting":  "minh@appota.com",
+    "people":  [
+                   {
+                       "email":  "lan@appota.com",
+                       "ten":  "Lan",
+                       "chuc_danh":  "Nhân viên marketing",
+                       "con_hoat_dong":  true
+                   },
+                   {
+                       "email":  "minh@appota.com",
+                       "ten":  "Minh",
+                       "chuc_danh":  "Kế toán trưởng",
+                       "con_hoat_dong":  true
+                   },
+                   {
+                       "email":  "an@appota.com",
+                       "ten":  "An",
+                       "chuc_danh":  "Nhân viên marketing",
+                       "con_hoat_dong":  true
+                   },
+                   {
+                       "email":  "hung@appota.com",
+                       "ten":  "Hùng",
+                       "chuc_danh":  "Trưởng nhóm kinh doanh (sắp nghỉ việc)",
+                       "con_hoat_dong":  true
+                   },
+                   {
+                       "email":  "thao@appota.com",
+                       "ten":  "Thảo",
+                       "chuc_danh":  "Trưởng nhóm vận hành",
+                       "con_hoat_dong":  true
+                   }
+               ],
+    "feed":  [
+                 {
+                     "gio":  "01:10:16",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "minh@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "tiến độ, mốc thời gian, rủi ro của dự án X",
+                     "ngay":  null,
+                     "cong":  "ok",
+                     "cong_ly_do":  null,
+                     "rows":  [
+                                  {
+                                      "trich_doan":  "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.",
+                                      "nguon":  "Báo cáo tiến độ dự án X",
+                                      "muc":  "Tiến độ",
+                                      "loai":  "Sự kiện",
+                                      "hieu_luc":  "2026-10-25",
+                                      "phu_trach":  "Minh",
+                                      "phu_trach_truoc":  [
+
+                                                          ],
+                                      "duyet_boi":  null,
+                                      "co":  [
+
+                                             ]
+                                  }
+                              ],
+                     "sb":  {
+                                "nguoi_hoi":  "Minh",
+                                "chuc_danh":  "Kế toán trưởng",
+                                "con_hoat_dong":  true,
+                                "duoc_xem":  17,
+                                "tong":  27,
+                                "khop_nhat":  [
+                                                  {
+                                                      "id":  "du-an-x",
+                                                      "ten":  "Báo cáo tiến độ dự án X",
+                                                      "quyen":  "nhóm du an x",
+                                                      "duoc_xem":  true
+                                                  }
+                                              ]
+                            },
+                     "so":  7
+                 },
+                 {
+                     "gio":  "01:10:15",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "minh@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "dự án X",
+                     "ngay":  null,
+                     "cong":  "ok",
+                     "cong_ly_do":  null,
+                     "rows":  [
+                                  {
+                                      "trich_doan":  "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.",
+                                      "nguon":  "Báo cáo tiến độ dự án X",
+                                      "muc":  "Tiến độ",
+                                      "loai":  "Sự kiện",
+                                      "hieu_luc":  "2026-10-25",
+                                      "phu_trach":  "Minh",
+                                      "phu_trach_truoc":  [
+
+                                                          ],
+                                      "duyet_boi":  null,
+                                      "co":  [
+
+                                             ]
+                                  }
+                              ],
+                     "sb":  {
+                                "nguoi_hoi":  "Minh",
+                                "chuc_danh":  "Kế toán trưởng",
+                                "con_hoat_dong":  true,
+                                "duoc_xem":  17,
+                                "tong":  27,
+                                "khop_nhat":  [
+                                                  {
+                                                      "id":  "du-an-x",
+                                                      "ten":  "Báo cáo tiến độ dự án X",
+                                                      "quyen":  "nhóm du an x",
+                                                      "duoc_xem":  true
+                                                  }
+                                              ]
+                            },
+                     "so":  6
+                 },
+                 {
+                     "gio":  "01:10:10",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "minh@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "báo cáo tiến độ dự án X",
+                     "ngay":  null,
+                     "cong":  "ok",
+                     "cong_ly_do":  null,
+                     "rows":  [
+                                  {
+                                      "trich_doan":  "Dự án X đang ở giai đoạn thử nghiệm nội bộ, dự kiến ra mắt tháng 2/2027.",
+                                      "nguon":  "Báo cáo tiến độ dự án X",
+                                      "muc":  "Tiến độ",
+                                      "loai":  "Sự kiện",
+                                      "hieu_luc":  "2026-10-25",
+                                      "phu_trach":  "Minh",
+                                      "phu_trach_truoc":  [
+
+                                                          ],
+                                      "duyet_boi":  null,
+                                      "co":  [
+
+                                             ]
+                                  }
+                              ],
+                     "sb":  {
+                                "nguoi_hoi":  "Minh",
+                                "chuc_danh":  "Kế toán trưởng",
+                                "con_hoat_dong":  true,
+                                "duoc_xem":  17,
+                                "tong":  27,
+                                "khop_nhat":  [
+                                                  {
+                                                      "id":  "du-an-x",
+                                                      "ten":  "Báo cáo tiến độ dự án X",
+                                                      "quyen":  "nhóm du an x",
+                                                      "duoc_xem":  true
+                                                  }
+                                              ]
+                            },
+                     "so":  5
+                 },
+                 {
+                     "gio":  "01:10:03",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "minh@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "",
+                     "ngay":  null,
+                     "cong":  "error",
+                     "cong_ly_do":  "thieu-cau-hoi",
+                     "rows":  [
+
+                              ],
+                     "so":  4
+                 },
+                 {
+                     "gio":  "01:08:06",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "lan@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "Theo tài liệu công ty trên Second Brain, cho tôi xem báo cáo tiến độ dự án X",
+                     "ngay":  null,
+                     "cong":  "ok",
+                     "cong_ly_do":  "khong-co-trong-pham-vi",
+                     "rows":  [
+
+                              ],
+                     "sb":  {
+                                "nguoi_hoi":  "Lan",
+                                "chuc_danh":  "Nhân viên marketing",
+                                "con_hoat_dong":  true,
+                                "duoc_xem":  15,
+                                "tong":  27,
+                                "khop_nhat":  [
+                                                  {
+                                                      "id":  "du-an-x",
+                                                      "ten":  "Báo cáo tiến độ dự án X",
+                                                      "quyen":  "nhóm du an x",
+                                                      "duoc_xem":  false
+                                                  }
+                                              ]
+                            },
+                     "so":  3
+                 },
+                 {
+                     "gio":  "01:08:02",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "lan@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "",
+                     "ngay":  null,
+                     "cong":  "error",
+                     "cong_ly_do":  "thieu-cau-hoi",
+                     "rows":  [
+
+                              ],
+                     "so":  2
+                 },
+                 {
+                     "gio":  "01:04:55",
+                     "nguon_goi":  "Thổ Thần",
+                     "email":  "lan@appota.com",
+                     "ung_dung":  "tho-than",
+                     "nguon":  "kb.oml-tra-cuu",
+                     "cau_hoi":  "kiem tra ket noi",
+                     "ngay":  null,
+                     "cong":  "ok",
+                     "cong_ly_do":  null,
+                     "rows":  [
+                                  {
+                                      "trich_doan":  "Thử bóc tách ý chính, kết quả và các bước từ PDF, DOCX và link báo. 15 trên 16 tài liệu đạt. Mỗi câu trích phải có nguyên văn trong tài liệu gốc.",
+                                      "nguon":  "Thử bóc tách PDF và DOCX bằng Gemini flash-lite",
+                                      "muc":  "Nội dung",
+                                      "loai":  "Giả thuyết",
+                                      "hieu_luc":  "2026-11-27",
+                                      "phu_trach":  "Lan",
+                                      "phu_trach_truoc":  [
+
+                                                          ],
+                                      "duyet_boi":  null,
+                                      "co":  [
+                                                 "chua-duyet"
+                                             ]
+                                  }
+                              ],
+                     "sb":  {
+                                "nguoi_hoi":  "Lan",
+                                "chuc_danh":  "Nhân viên marketing",
+                                "con_hoat_dong":  true,
+                                "duoc_xem":  15,
+                                "tong":  27,
+                                "khop_nhat":  [
+
+                                              ]
+                            },
+                     "so":  1
+                 }
+             ],
+    "mcp":  "https://voting-managed-bedding-dimensional.trycloudflare.com/mcp"
+}

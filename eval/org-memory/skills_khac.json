@@ -1,0 +1,7 @@
+{
+  "ghi_chu": "Mô tả rút gọn của hai skill khác trong chợ AgentLize, chỉ để thử chọn nhầm skill. Mô tả hiring-report là viết lại theo báo cáo của nhóm HRM, không phải bản gốc.",
+  "skills": [
+    {"name": "agentlize-checkin", "description": "Trả lời câu hỏi về chấm công của chính người hỏi, hoặc của nhân viên dưới quyền nếu người hỏi là quản lý: đi muộn, về sớm, giờ vào ra, tổng công, ngày nghỉ trong kỳ. Dùng khi nhân viên hỏi về giờ vào ra, đi muộn, về sớm, số công tháng."},
+    {"name": "hiring-report", "description": "Báo cáo tuyển dụng cho người làm tuyển dụng: đếm và lọc đơn ứng tuyển theo vị trí, khoảng ngày, trạng thái. Dùng khi hỏi có bao nhiêu đơn, danh sách ứng viên của một vị trí."}
+  ]
+}

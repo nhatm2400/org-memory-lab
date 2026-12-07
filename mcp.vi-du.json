@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "org-memory": {
+      "command": "python",
+      "args": ["-m", "oml.mcp_server"],
+      "cwd": "E:/duong-dan-toi/org-memory-lab",
+      "env": {"OML_USER": "lan"}
+    }
+  }
+}

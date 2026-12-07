@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hỏi đáp tri thức nội bộ</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1d2330;--muted:#5d6675;--line:#e1e5eb;--accent:#2f5bd3;--warn:#7a5200;--warn-soft:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;height:100vh;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+header label{font-size:14px;color:var(--muted)}
+select,input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:8px 0 16px}
+.hello{color:var(--muted);margin:auto;text-align:center;max-width:460px}
+.me{align-self:flex-end;background:var(--accent);color:#fff;padding:9px 14px;border-radius:16px 16px 3px 16px;max-width:80%}
+.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 3px;padding:12px 14px;max-width:92%}
+.bot p{margin:0;white-space:pre-wrap}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:7px 10px;margin-top:10px;font-size:14.5px}
+.src{margin-top:10px;font-size:14px;color:var(--muted)}
+.src b{color:var(--ink);font-weight:600}
+details{margin-top:4px}
+summary{cursor:pointer}
+blockquote{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--line);color:var(--ink);white-space:pre-wrap}
+form{display:flex;gap:8px;padding:12px 0 18px}
+form input{flex:1}
+button{font:inherit;border:0;background:var(--accent);color:#fff;padding:9px 18px;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Hỏi đáp tri thức nội bộ</h1>
+    <label for="user">Bạn là</label>
+    <select id="user" title="Bản demo cho chọn người hỏi; bản thật lấy từ tài khoản đăng nhập"></select>
+  </header>
+  <div class="msgs" id="msgs" aria-live="polite">
+    <div class="hello" id="hello">Hỏi về quy trình, quy định hoặc quyết định của công ty. Câu trả lời luôn kèm nguồn để bạn kiểm lại.</div>
+  </div>
+  <form id="form">
+    <input id="q" type="text" aria-label="Câu hỏi" placeholder="Ví dụ: xin nghỉ phép cần báo trước mấy ngày?" autocomplete="off" required>
+    <button id="send" type="submit">Gửi</button>
+  </form>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnDate = iso => iso.split("-").reverse().join("/");
+let session = Math.random().toString(36).slice(2);
+
+function add(cls, html){
+  $("#hello")?.remove();
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
+  $("#msgs").appendChild(d); d.scrollIntoView({block:"end"}); return d;
+}
+function render(a){
+  let h = `<p>${esc(a.text)}</p>`;
+  h += a.warnings.map(w => `<div class="warn">Lưu ý: ${esc(w)}</div>`).join("");
+  if(a.sources.length){
+    h += `<div class="src">` + a.sources.map(s =>
+      `<details><summary>Nguồn: <b>${esc(s.title)}</b>, mục ${esc(s.section)}. Hiệu lực từ ${vnDate(s.effective)}. Phụ trách: ${esc(s.owner)}.</summary>`
+      + `<blockquote>${esc(s.text)}</blockquote></details>`).join("") + `</div>`;
+  }
+  return h;
+}
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  const question = $("#q").value.trim(); if(!question) return;
+  add("me", esc(question)); $("#q").value = ""; $("#send").disabled = true;
+  const wait = add("bot", "<p>Đang tìm trong tài liệu...</p>");
+  try{
+    const r = await fetch("/api/answer", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({user: $("#user").value, question, session})});
+    const j = await r.json();
+    wait.innerHTML = r.ok ? render(j) : `<p>Có lỗi khi trả lời: ${esc(j.error)}</p>`;
+  }catch(err){ wait.innerHTML = "<p>Không kết nối được máy chủ. Bạn thử lại sau.</p>"; }
+  $("#send").disabled = false; wait.scrollIntoView({block:"end"}); $("#q").focus();
+};
+$("#user").onchange = () => { session = Math.random().toString(36).slice(2); };  // đổi người thì sang phiên mới
+fetch("/api/meta").then(r => r.json()).then(m => {
+  $("#user").innerHTML = m.users.filter(u => u.active).map(u => `<option value="${esc(u.id)}">${esc(u.name)}, ${esc(u.title)}</option>`).join("");
+});
+</script>
+</body>
+</html>

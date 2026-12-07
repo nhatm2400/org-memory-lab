@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain theo dõi</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#1c2230;--muted:#5f6878;--line:#dfe3ea;--accent:#2f5bd3;--accent-soft:#eaf0ff;--ok:#1d6b3a;--ok-soft:#e7f5ec;--bad:#9b2c2c;--bad-soft:#fdecec;--warn:#7a5200;--warn-soft:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:300px 1fr;gap:18px}
+h1{font-size:20px;margin:0 0 2px;grid-column:1/-1}
+.sub{grid-column:1/-1;color:var(--muted);margin:-10px 0 0}
+aside{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font-size:14.5px;margin:0 0 8px;color:var(--muted);font-weight:600}
+select,input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer;text-align:left;width:100%}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;text-align:center;margin-top:8px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.acts{display:flex;flex-direction:column;gap:6px}
+.title{color:var(--muted);font-size:14px;margin-top:6px}
+.mcp{font-family:Consolas,monospace;font-size:13px;word-break:break-all}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.feed{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.item.new{border-color:var(--accent)}
+.meta{color:var(--muted);font-size:13.5px}
+.q{margin:6px 0 10px;font-size:16.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14.5px}
+.step b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:13px;margin:2px 4px 2px 0}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.doc{margin-top:4px}
+.small{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Second Brain trên máy: theo dõi các lượt Thổ Thần gọi xuống</h1>
+  <p class="sub">Mỗi khi skill trên Thổ Thần hỏi Second Brain, lượt đó hiện ở đây: ai hỏi, được xem tài liệu nào, bị chặn tài liệu nào, trả gì về. Màn này chỉ người quản trị thấy.</p>
+  <aside>
+    <div class="box">
+      <h2>Người đang hỏi trên Thổ Thần</h2>
+      <select id="who" aria-label="Người đang hỏi"></select>
+      <div class="title" id="whoTitle"></div>
+      <div class="small" style="margin-top:6px">Gateway thật lấy người hỏi từ đăng nhập Lark. Bản trên máy chọn ở đây.</div>
+    </div>
+    <div class="box">
+      <h2>Tình huống</h2>
+      <div class="acts">
+        <button data-act="thu-hoi">Thu hồi quyền xem dự án X của An</button>
+        <button data-act="ban-giao">Hùng nghỉ việc, bàn giao cho Thảo</button>
+        <button data-act="lam-lai">Làm lại từ đầu</button>
+      </div>
+      <div class="small" id="actMsg" style="margin-top:6px"></div>
+    </div>
+    <div class="box">
+      <h2>Thử hỏi ngay trên máy</h2>
+      <form id="try"><input id="tryQ" placeholder="Dự án X đang ở giai đoạn nào?" aria-label="Câu hỏi thử"><button class="primary">Gửi qua Gateway</button></form>
+    </div>
+    <div class="box">
+      <h2><span class="live" id="dot"></span>Địa chỉ MCP cho Thổ Thần</h2>
+      <div class="mcp" id="mcp"></div>
+    </div>
+  </aside>
+  <main class="feed" id="feed" aria-live="polite"><div class="empty">Chưa có lượt hỏi nào. Hỏi trên Thổ Thần, hoặc thử ở ô bên trái.</div></main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FLAG = {"chua-duyet":"chưa được duyệt","mau-thuan":"các nguồn chưa thống nhất","da-sua":"nguồn đã bị sửa"};
+const GATE = {"denied":"Chặn: ứng dụng này không được đọc dữ liệu nội bộ","rate_limited":"Chặn: hỏi quá nhiều trong một phút",
+              "needs_account_link":"Chờ người hỏi liên kết tài khoản"};
+let lastSeen = 0, people = [];
+
+function gateStep(e){
+  const who = people.find(p => p.email === e.email);
+  const name = who ? `${who.ten} (${who.chuc_danh})` : e.email;
+  if (e.cong === "ok" || e.cong === "error") return `<b>1. Gateway</b>Người hỏi: ${esc(name)}<br><span class="chip ok">Cho qua</span> ứng dụng ${esc(e.ung_dung === "tho-than" ? "Thổ Thần" : e.ung_dung)}`;
+  return `<b>1. Gateway</b>Người hỏi: ${esc(name)}<br><span class="chip bad">${esc(GATE[e.cong] || e.cong)}</span>`;
+}
+function brainStep(e){
+  const x = e.sb;
+  if (!x) return `<b>2. Second Brain</b><span class="small">Không chuyển xuống</span>`;
+  if (!x.nguoi_hoi) return `<b>2. Second Brain</b><span class="chip bad">Không có trong danh bạ</span>`;
+  if (!x.con_hoat_dong) return `<b>2. Second Brain</b><span class="chip bad">Tài khoản đã nghỉ việc</span>`;
+  const docs = x.khop_nhat.map(d => `<div class="doc"><span class="chip ${d.duoc_xem ? "ok" : "bad"}">${d.duoc_xem ? "Được xem" : "Bị chặn"}</span>${esc(d.ten)} <span class="small">(${esc(d.quyen)})</span></div>`).join("");
+  return `<b>2. Second Brain kiểm quyền</b>${esc(x.nguoi_hoi)} được xem ${x.duoc_xem}/${x.tong} tài liệu. Tài liệu gần câu hỏi nhất:${docs || '<div class="small">không có tài liệu nào gần câu hỏi</div>'}`;
+}
+function backStep(e){
+  if (e.cong !== "ok") return `<b>3. Trả về Thổ Thần</b><span class="small">${esc(e.cong_ly_do || e.cong)}</span>`;
+  if (!e.rows.length) return `<b>3. Trả về Thổ Thần</b><span class="chip bad">Không có thông tin trong phạm vi được xem</span><div class="small">Không nói tài liệu có tồn tại hay không.</div>`;
+  return `<b>3. Trả về Thổ Thần</b>${e.rows.map(r => `<div class="doc">${esc(r.trich_doan)}<div class="small">${esc(r.nguon)}, mục ${esc(r.muc)}. Phụ trách: ${esc(r.phu_trach)}${r.phu_trach_truoc.length ? " (nhận bàn giao từ " + esc(r.phu_trach_truoc.join(", ")) + ")" : ""}</div>${r.co.map(c => `<span class="chip warn">${esc(FLAG[c] || c)}</span>`).join("")}</div>`).join("")}`;
+}
+function render(s){
+  people = s.people;
+  const sel = $("#who"), cur = sel.value;
+  sel.innerHTML = people.map(p => `<option value="${esc(p.email)}">${esc(p.ten)}${p.con_hoat_dong ? "" : " (đã nghỉ)"}</option>`).join("");
+  sel.value = s.acting;
+  const me = people.find(p => p.email === s.acting);
+  $("#whoTitle").textContent = me ? me.chuc_danh : "";
+  $("#mcp").textContent = s.mcp;
+  if (!s.feed.length) { $("#feed").innerHTML = `<div class="empty">Chưa có lượt hỏi nào. Hỏi trên Thổ Thần, hoặc thử ở ô bên trái.</div>`; lastSeen = 0; return; }
+  const top = s.feed[0].so;
+  $("#feed").innerHTML = s.feed.map(e => `
+    <article class="item ${e.so > lastSeen && lastSeen ? "new" : ""}">
+      <div class="meta">${esc(e.gio)}, từ ${esc(e.nguon_goi)}${e.ngay ? ", tính tại ngày " + esc(e.ngay) : ""}</div>
+      <div class="q">${esc(e.cau_hoi || "(không có câu hỏi)")}</div>
+      <div class="steps"><div class="step">${gateStep(e)}</div><div class="step">${brainStep(e)}</div><div class="step">${backStep(e)}</div></div>
+    </article>`).join("");
+  lastSeen = top;
+}
+async function refresh(){
+  try { render(await (await fetch("/api/state")).json()); $("#dot").style.background = "var(--ok)"; }
+  catch (e) { $("#dot").style.background = "var(--bad)"; }
+}
+async function post(path, body){
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+$("#who").onchange = async e => { await post("/api/acting", {email: e.target.value}); refresh(); };
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
+  try { await post("/api/action", {loai: b.dataset.act}); $("#actMsg").textContent = "Đã áp dụng: " + b.textContent; }
+  catch (e) { $("#actMsg").textContent = "Không áp dụng được: " + e.message; }
+  refresh();
+});
+$("#try").onsubmit = async e => {
+  e.preventDefault(); const q = $("#tryQ").value.trim() || $("#tryQ").placeholder;
+  try { await post("/api/hoi", {cau_hoi: q}); } catch (err) { $("#actMsg").textContent = "Lỗi: " + err.message; }
+  refresh();
+};
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>
