@@ -1,6 +1,6 @@
 # Organizational Memory Lab
 
-Plugin tri thức cho Thổ Thần AI (chủ đề 02, Knowledge & Second Brain). Plugin trả lời theo bản còn hiệu lực tại thời điểm được hỏi, có trích dẫn, chỉ dùng nguồn người hỏi được xem ngay lúc hỏi, và từ chối khi thiếu bằng chứng. Bản demo gồm khung chat giả lập, minh họa đủ 6 bước vòng đời tri thức, tab đánh giá theo 5 chỉ số của tài liệu chương trình, và bằng chứng LLM trả lời sai lấy từ lượt gọi LLM thật.
+Plugin tri thức cho Thổ Thần AI. Plugin trả lời theo bản còn hiệu lực tại thời điểm được hỏi, có trích dẫn, chỉ dùng nguồn người hỏi được xem ngay lúc hỏi, và từ chối khi thiếu bằng chứng. Bản demo gồm khung chat giả lập, minh họa đủ 6 bước vòng đời tri thức, tab đánh giá theo 5 chỉ số của tài liệu chương trình, và bằng chứng LLM trả lời sai lấy từ lượt gọi LLM thật.
 
 Chỉ dùng thư viện chuẩn của Python 3.10 trở lên, không cần cài thêm gói. Toàn bộ dữ liệu là giả lập.
 
