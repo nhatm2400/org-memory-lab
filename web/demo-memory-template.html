@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory và Second Brain</title>
+<style>
+:root{--bg:#f6f6f6;--panel:#fff;--ink:#1a1a1a;--muted:#606060;--line:#d9d9d9;--strong:#1a1a1a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:780px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.steps button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.steps button[aria-current="true"]{background:var(--strong);border-color:var(--strong);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.n{color:var(--muted);font-size:14px}
+h2{font-size:20px;margin:2px 0 12px}
+.event{border-left:3px solid var(--strong);padding:6px 12px;margin-bottom:12px;font-size:15px}
+.ask{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.who{font-size:14px;color:var(--muted);white-space:nowrap;padding-top:8px}
+.q{border:1px solid var(--strong);padding:8px 14px;border-radius:16px 16px 16px 3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{border:1px solid var(--line);border-radius:12px;padding:14px}
+.col h3{font-size:15px;margin:0 0 2px}
+.how{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.from{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.ans{white-space:pre-wrap;margin:0}
+.src{font-size:14px;color:var(--muted);margin-top:10px}
+.verdict{margin-top:10px;font-weight:600;font-size:14.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+.verdict.bad{background:var(--strong);color:#fff;border-color:var(--strong)}
+.why{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;margin-top:16px}
+.nav button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px;border-radius:10px;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.foot{color:var(--muted);font-size:13.5px;margin-top:18px}
+button:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}.ask{flex-direction:column;gap:4px}.who{padding-top:0;white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Trợ lý tự nhớ (Memory) và tri thức chung (Second Brain)</h1>
+  <p class="lead">Trợ lý AI nhớ riêng từng người để đỡ hỏi lại. Tri thức của công ty thì nằm ở Second Brain, có phiên bản và phân quyền. Trang này so hai cách trợ lý nhớ: chép nguyên câu trả lời, hoặc chỉ nhớ đã hỏi về tài liệu nào rồi lần nào cũng hỏi lại Second Brain.</p>
+  <nav class="steps" id="steps" aria-label="Bước"></nav>
+  <main class="card" id="card" aria-live="polite"></main>
+  <div class="nav"><button id="prev">Bước trước</button><button id="next">Bước tiếp</button></div>
+  <p class="foot">Dữ liệu và nhân sự là giả lập. Mọi câu trả lời là kết quả chạy thật (tạo bằng tools/demo_memory.py), không viết tay. Dùng phím mũi tên trái, phải để chuyển bước.</p>
+</div>
+<script>
+const STEPS = /*STEPS*/[];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let i = 0;
+
+function col(title, how, a){
+  const from = a.from_memory ? "Lấy từ bản chép trong memory, không hỏi lại Second Brain" : "Hỏi lại Second Brain";
+  const src = a.sources.length ? `<div class="src">${a.sources.map(s => `<div>${esc(s)}</div>`).join("")}</div>` : "";
+  return `<section class="col"><h3>${title}</h3><p class="how">${how}</p><div class="from">${from}</div>
+    <p class="ans">${esc(a.text)}</p>${src}
+    <div class="verdict ${a.ok ? "" : "bad"}">${a.ok ? "Đúng" : "Sai"}</div></section>`;
+}
+function show(k){
+  i = k; const s = STEPS[i];
+  document.querySelectorAll("#steps button").forEach((b, j) => b.setAttribute("aria-current", j === i));
+  $("#card").innerHTML = `
+    <div class="n">Bước ${i + 1}/${STEPS.length}</div>
+    <h2>${esc(s.title)}</h2>
+    ${s.event ? `<div class="event">${esc(s.event)}</div>` : ""}
+    <div class="ask"><span class="who">${esc(s.who)} hỏi:</span><span class="q">${esc(s.q)}</span></div>
+    <div class="cols">
+      ${col("Memory chép nội dung", "Lưu nguyên câu trả lời đã nhận", s.copy)}
+      ${col("Memory con trỏ", "Chỉ nhớ đã hỏi về tài liệu nào", s.pointer)}
+    </div>
+    <p class="why">${esc(s.why)}</p>`;
+  $("#prev").disabled = i === 0; $("#next").disabled = i === STEPS.length - 1;
+}
+$("#steps").innerHTML = STEPS.map((s, j) => `<button title="${esc(s.title)}">${j + 1}</button>`).join("");
+document.querySelectorAll("#steps button").forEach((b, j) => b.onclick = () => show(j));
+$("#prev").onclick = () => show(Math.max(0, i - 1));
+$("#next").onclick = () => show(Math.min(STEPS.length - 1, i + 1));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") $("#next").click();
+  if (e.key === "ArrowLeft") $("#prev").click();
+});
+show(0);
+</script>
+</body>
+</html>
