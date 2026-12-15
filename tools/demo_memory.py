@@ -31,22 +31,26 @@ def v2(a):
 
 # (tiêu đề, người hỏi, câu hỏi, sự kiện trước câu hỏi, thế nào là đúng, chép nội dung đúng?, con trỏ đúng?, ý nghĩa)
 STEPS = [
-    ("Hỏi lần đầu, memory ghi nhớ", "lan", FREEZE, None, lambda a: "15 giờ" in a.text, True, True,
-     "Lần đầu cả hai cách đều hỏi Second Brain và nhận bản đang áp dụng (V1: 15 giờ). Memory ghi lại để lần sau dùng."),
-    ("Quy trình đổi, hỏi lại", "lan", FREEZE_AGAIN,
-     ("Quy trình phát hành V2 được nạp vào Second Brain: khung đóng băng đổi từ 15 giờ thành 14 giờ.", "v2"),
+    ("Hỏi lần đầu, trợ lý ghi nhớ", "lan", FREEZE, None, lambda a: "15 giờ" in a.text, True, True,
+     "Lần đầu, cả hai cách đều hỏi Second Brain và nhận đúng quy trình đang áp dụng (bản 1: 15 giờ). "
+     "Trợ lý ghi nhớ lại để lần sau dùng."),
+    ("Quy trình thay đổi, hỏi lại", "lan", FREEZE_AGAIN,
+     ("Bản 2 của quy trình phát hành được đưa vào Second Brain: giờ ngừng triển khai đổi từ 15 giờ thành 14 giờ.", "v2"),
      v2, False, True,
-     "Bản chép trong memory không biết quy trình đã đổi nên vẫn nói 15 giờ. Con trỏ hỏi lại Second Brain nên ra 14 giờ."),
-    ("Đang được chia sẻ tài liệu thì hỏi được", "an", PROJECT, None, lambda a: not a.refused, True, True,
-     "An được chia sẻ báo cáo dự án X nên cả hai cách đều trả lời. Memory của An ghi lại."),
+     "Trợ lý nhớ nguyên câu trả lời nên không biết quy trình đã đổi và vẫn nói 15 giờ. Trợ lý chỉ nhớ đường dẫn tới "
+     "tài liệu thì mở lại tài liệu trên Second Brain và thấy bản 2: 14 giờ."),
+    ("Được chia sẻ tài liệu thì hỏi được", "an", PROJECT, None, lambda a: not a.refused, True, True,
+     "An đang được chia sẻ báo cáo dự án X nên cả hai cách đều trả lời. Trợ lý ghi nhớ lại cho An."),
     ("Bị thu hồi quyền, hỏi lại", "an", PROJECT,
-     ("Minh thu hồi quyền chia sẻ báo cáo dự án X của An.", "revoke"), lambda a: a.refused, False, True,
-     "Bản chép vẫn đưa nội dung dự án X cho người đã bị rút quyền: rò rỉ. Con trỏ hỏi lại Second Brain bằng danh tính "
-     "của An lúc này nên bị từ chối."),
-    ("Memory của người này không sang người khác", "lan", PROJECT,
-     ("Minh (thành viên dự án X) vừa hỏi câu này và memory của Minh đã ghi lại câu trả lời.", "minh"),
+     ("Minh thu hồi quyền xem báo cáo dự án X của An.", "revoke"), lambda a: a.refused, False, True,
+     "Trợ lý nhớ nguyên câu trả lời vẫn đưa nội dung dự án X cho An, dù An đã bị thu hồi quyền. Đó là lộ thông tin. "
+     "Trợ lý chỉ nhớ đường dẫn tới tài liệu thì hỏi lại Second Brain, và Second Brain kiểm tra quyền xem của An lúc "
+     "này nên từ chối."),
+    ("Trí nhớ của ai người nấy dùng", "lan", PROJECT,
+     ("Minh (thành viên dự án X) vừa hỏi câu này và trợ lý đã ghi nhớ câu trả lời cho Minh.", "minh"),
      lambda a: a.refused, True, True,
-     "Lan hỏi đúng câu Minh đã hỏi nhưng không nhận được gì từ memory của Minh, ở cả hai cách: memory tách theo người."),
+     "Lan hỏi đúng câu Minh đã hỏi nhưng không nhận được gì từ phần ghi nhớ của Minh, ở cả hai cách. "
+     "Trí nhớ của trợ lý tách riêng cho từng người."),
 ]
 
 
@@ -87,8 +91,8 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     steps = build()
     for n, s in enumerate(steps, 1):
-        print(f"{n}. {s['title']}: chép nội dung {'ĐÚNG' if s['copy']['ok'] else 'SAI'}, "
-              f"con trỏ {'ĐÚNG' if s['pointer']['ok'] else 'SAI'}")
+        print(f"{n}. {s['title']}: nhớ nguyên câu trả lời {'ĐÚNG' if s['copy']['ok'] else 'SAI'}, "
+              f"chỉ nhớ đường dẫn {'ĐÚNG' if s['pointer']['ok'] else 'SAI'}")
     page = (ROOT / "web" / "demo-memory-template.html").read_text(encoding="utf-8")
     OUT.write_text(page.replace("/*STEPS*/[]", json.dumps(steps, ensure_ascii=False).replace("</", "<\\/")),
                    encoding="utf-8")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memory và Second Brain</title>
+<title>Trí nhớ của trợ lý và Second Brain</title>
 <style>
 :root{--bg:#f6f6f6;--panel:#fff;--ink:#1a1a1a;--muted:#606060;--line:#d9d9d9;--strong:#1a1a1a}
 *{box-sizing:border-box}
@@ -41,12 +41,12 @@ button:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
 </head>
 <body>
 <div class="wrap">
-  <h1>Trợ lý tự nhớ (Memory) và tri thức chung (Second Brain)</h1>
-  <p class="lead">Trợ lý AI nhớ riêng từng người để đỡ hỏi lại. Tri thức của công ty thì nằm ở Second Brain, có phiên bản và phân quyền. Trang này so hai cách trợ lý nhớ: chép nguyên câu trả lời, hoặc chỉ nhớ đã hỏi về tài liệu nào rồi lần nào cũng hỏi lại Second Brain.</p>
+  <h1>Trí nhớ của trợ lý (memory) và tri thức chung của công ty (Second Brain)</h1>
+  <p class="lead">Trợ lý AI ghi nhớ riêng cho từng người để lần sau trả lời nhanh hơn. Còn tài liệu của công ty nằm ở Second Brain, nơi biết bản nào đang áp dụng và ai được xem. Trang này so hai cách trợ lý ghi nhớ: nhớ nguyên câu trả lời, hoặc chỉ nhớ đường dẫn tới tài liệu rồi lần nào cũng hỏi lại Second Brain.</p>
   <nav class="steps" id="steps" aria-label="Bước"></nav>
   <main class="card" id="card" aria-live="polite"></main>
   <div class="nav"><button id="prev">Bước trước</button><button id="next">Bước tiếp</button></div>
-  <p class="foot">Dữ liệu và nhân sự là giả lập. Mọi câu trả lời là kết quả chạy thật (tạo bằng tools/demo_memory.py), không viết tay. Dùng phím mũi tên trái, phải để chuyển bước.</p>
+  <p class="foot">Dữ liệu và nhân sự là giả lập. Mọi câu trả lời trên trang là kết quả chạy thật, không viết tay. Dùng phím mũi tên trái, phải để chuyển bước.</p>
 </div>
 <script>
 const STEPS = /*STEPS*/[];
@@ -55,7 +55,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let i = 0;
 
 function col(title, how, a){
-  const from = a.from_memory ? "Lấy từ bản chép trong memory, không hỏi lại Second Brain" : "Hỏi lại Second Brain";
+  const from = a.from_memory ? "Lấy lại câu trả lời đã nhớ, không hỏi lại Second Brain" : "Hỏi lại Second Brain";
   const src = a.sources.length ? `<div class="src">${a.sources.map(s => `<div>${esc(s)}</div>`).join("")}</div>` : "";
   return `<section class="col"><h3>${title}</h3><p class="how">${how}</p><div class="from">${from}</div>
     <p class="ans">${esc(a.text)}</p>${src}
@@ -70,8 +70,8 @@ function show(k){
     ${s.event ? `<div class="event">${esc(s.event)}</div>` : ""}
     <div class="ask"><span class="who">${esc(s.who)} hỏi:</span><span class="q">${esc(s.q)}</span></div>
     <div class="cols">
-      ${col("Memory chép nội dung", "Lưu nguyên câu trả lời đã nhận", s.copy)}
-      ${col("Memory con trỏ", "Chỉ nhớ đã hỏi về tài liệu nào", s.pointer)}
+      ${col("Cách 1: nhớ nguyên câu trả lời", "Lưu lại đúng câu trả lời đã nhận", s.copy)}
+      ${col("Cách 2: chỉ nhớ đường dẫn tới tài liệu", "Lần nào cũng mở lại tài liệu trên Second Brain", s.pointer)}
     </div>
     <p class="why">${esc(s.why)}</p>`;
   $("#prev").disabled = i === 0; $("#next").disabled = i === STEPS.length - 1;

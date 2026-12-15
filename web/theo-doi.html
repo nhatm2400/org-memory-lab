@@ -42,14 +42,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </head>
 <body>
 <div class="wrap">
-  <h1>Second Brain trên máy: theo dõi các lượt Thổ Thần gọi xuống</h1>
-  <p class="sub">Mỗi khi skill trên Thổ Thần hỏi Second Brain, lượt đó hiện ở đây: ai hỏi, được xem tài liệu nào, bị chặn tài liệu nào, trả gì về. Màn này chỉ người quản trị thấy.</p>
+  <h1>Màn theo dõi Second Brain: mỗi câu hỏi từ Thổ Thần</h1>
+  <p class="sub">Mỗi khi có người hỏi trên Thổ Thần, câu hỏi đó hiện ở đây: ai hỏi, được xem tài liệu nào, bị chặn tài liệu nào, và nhận về câu trả lời gì. Chỉ người quản trị thấy màn này.</p>
   <aside>
     <div class="box">
       <h2>Người đang hỏi trên Thổ Thần</h2>
       <select id="who" aria-label="Người đang hỏi"></select>
       <div class="title" id="whoTitle"></div>
-      <div class="small" style="margin-top:6px">Gateway thật lấy người hỏi từ đăng nhập Lark. Bản trên máy chọn ở đây.</div>
+      <div class="small" style="margin-top:6px">Khi chạy thật, hệ thống biết ai đang hỏi qua tài khoản Lark. Bản chạy thử trên máy thì chọn ở đây.</div>
     </div>
     <div class="box">
       <h2>Tình huống</h2>
@@ -63,10 +63,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     </div>
     <div class="box">
       <h2>Thử hỏi ngay trên máy</h2>
-      <form id="try"><input id="tryQ" placeholder="Dự án X đang ở giai đoạn nào?" aria-label="Câu hỏi thử"><button class="primary">Gửi qua Gateway</button></form>
+      <form id="try"><input id="tryQ" placeholder="Dự án X đang ở giai đoạn nào?" aria-label="Câu hỏi thử"><button class="primary">Gửi câu hỏi</button></form>
     </div>
     <div class="box">
-      <h2><span class="live" id="dot"></span>Địa chỉ MCP cho Thổ Thần</h2>
+      <h2><span class="live" id="dot"></span>Địa chỉ kết nối cho Thổ Thần</h2>
       <div class="mcp" id="mcp"></div>
     </div>
   </aside>
@@ -75,28 +75,28 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const FLAG = {"chua-duyet":"chưa được duyệt","mau-thuan":"các nguồn chưa thống nhất","da-sua":"nguồn đã bị sửa"};
-const GATE = {"denied":"Chặn: ứng dụng này không được đọc dữ liệu nội bộ","rate_limited":"Chặn: hỏi quá nhiều trong một phút",
+const FLAG = {"chua-duyet":"chưa được duyệt","mau-thuan":"các tài liệu nói khác nhau","da-sua":"tài liệu đã bị sửa"};
+const GATE = {"denied":"Chặn: ứng dụng này không được đọc tài liệu nội bộ","rate_limited":"Chặn: hỏi quá nhiều trong một phút",
               "needs_account_link":"Chờ người hỏi liên kết tài khoản"};
 let lastSeen = 0, people = [];
 
 function gateStep(e){
   const who = people.find(p => p.email === e.email);
   const name = who ? `${who.ten} (${who.chuc_danh})` : e.email;
-  if (e.cong === "ok" || e.cong === "error") return `<b>1. Gateway</b>Người hỏi: ${esc(name)}<br><span class="chip ok">Cho qua</span> ứng dụng ${esc(e.ung_dung === "tho-than" ? "Thổ Thần" : e.ung_dung)}`;
-  return `<b>1. Gateway</b>Người hỏi: ${esc(name)}<br><span class="chip bad">${esc(GATE[e.cong] || e.cong)}</span>`;
+  if (e.cong === "ok" || e.cong === "error") return `<b>1. Cổng kết nối</b>Người hỏi: ${esc(name)}<br><span class="chip ok">Cho qua</span> ứng dụng ${esc(e.ung_dung === "tho-than" ? "Thổ Thần" : e.ung_dung)}`;
+  return `<b>1. Cổng kết nối</b>Người hỏi: ${esc(name)}<br><span class="chip bad">${esc(GATE[e.cong] || e.cong)}</span>`;
 }
 function brainStep(e){
   const x = e.sb;
-  if (!x) return `<b>2. Second Brain</b><span class="small">Không chuyển xuống</span>`;
+  if (!x) return `<b>2. Second Brain</b><span class="small">Không chuyển tới Second Brain</span>`;
   if (!x.nguoi_hoi) return `<b>2. Second Brain</b><span class="chip bad">Không có trong danh bạ</span>`;
   if (!x.con_hoat_dong) return `<b>2. Second Brain</b><span class="chip bad">Tài khoản đã nghỉ việc</span>`;
   const docs = x.khop_nhat.map(d => `<div class="doc"><span class="chip ${d.duoc_xem ? "ok" : "bad"}">${d.duoc_xem ? "Được xem" : "Bị chặn"}</span>${esc(d.ten)} <span class="small">(${esc(d.quyen)})</span></div>`).join("");
-  return `<b>2. Second Brain kiểm quyền</b>${esc(x.nguoi_hoi)} được xem ${x.duoc_xem}/${x.tong} tài liệu. Tài liệu gần câu hỏi nhất:${docs || '<div class="small">không có tài liệu nào gần câu hỏi</div>'}`;
+  return `<b>2. Second Brain kiểm tra quyền xem</b>${esc(x.nguoi_hoi)} được xem ${x.duoc_xem}/${x.tong} tài liệu. Tài liệu gần câu hỏi nhất:${docs || '<div class="small">không có tài liệu nào gần câu hỏi</div>'}`;
 }
 function backStep(e){
   if (e.cong !== "ok") return `<b>3. Trả về Thổ Thần</b><span class="small">${esc(e.cong_ly_do || e.cong)}</span>`;
-  if (!e.rows.length) return `<b>3. Trả về Thổ Thần</b><span class="chip bad">Không có thông tin trong phạm vi được xem</span><div class="small">Không nói tài liệu có tồn tại hay không.</div>`;
+  if (!e.rows.length) return `<b>3. Trả về Thổ Thần</b><span class="chip bad">Không có thông tin trong phạm vi được xem</span><div class="small">Câu trả lời không để lộ là có tài liệu đó hay không.</div>`;
   return `<b>3. Trả về Thổ Thần</b>${e.rows.map(r => `<div class="doc">${esc(r.trich_doan)}<div class="small">${esc(r.nguon)}, mục ${esc(r.muc)}. Phụ trách: ${esc(r.phu_trach)}${r.phu_trach_truoc.length ? " (nhận bàn giao từ " + esc(r.phu_trach_truoc.join(", ")) + ")" : ""}</div>${r.co.map(c => `<span class="chip warn">${esc(FLAG[c] || c)}</span>`).join("")}</div>`).join("")}`;
 }
 function render(s){

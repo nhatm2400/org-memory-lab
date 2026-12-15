@@ -182,8 +182,8 @@ def monitor_handler(gw: LiveGateway, gw_url: str, public: str):
                     if kind == "nap-rd-hub":
                         c = gw.store.load_rd_hub()
                         return self._send(200, {"ok": True, "thong_bao": (
-                            f"Tệp có {c['bai']} bài, {c['the']} thẻ. Nạp mới {c['nap_moi']} bài, "
-                            f"cập nhật {c['cap_nhat']}, gỡ {c['go']}.")})
+                            f"R&D Hub có {c['bai']} bài và {c['the']} thẻ tri thức. Đã đưa vào Second Brain {c['nap_moi']} bài mới, "
+                            f"cập nhật {c['cap_nhat']} bài, gỡ {c['go']} bài.")})
                     if kind == "thu-hoi":
                         gw.store.record("minh", "revoke_share", user="an", doc="du-an-x")
                     elif kind == "ban-giao":
