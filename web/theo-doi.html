@@ -54,6 +54,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="box">
       <h2>Tình huống</h2>
       <div class="acts">
+        <button data-act="nap-rd-hub">Nạp bài mới từ R&amp;D Hub</button>
         <button data-act="thu-hoi">Thu hồi quyền xem dự án X của An</button>
         <button data-act="ban-giao">Hùng nghỉ việc, bàn giao cho Thảo</button>
         <button data-act="lam-lai">Làm lại từ đầu</button>
@@ -126,7 +127,7 @@ async function post(path, body){
 }
 $("#who").onchange = async e => { await post("/api/acting", {email: e.target.value}); refresh(); };
 document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
-  try { await post("/api/action", {loai: b.dataset.act}); $("#actMsg").textContent = "Đã áp dụng: " + b.textContent; }
+  try { const j = await post("/api/action", {loai: b.dataset.act}); $("#actMsg").textContent = j.thong_bao || "Đã áp dụng: " + b.textContent; }
   catch (e) { $("#actMsg").textContent = "Không áp dụng được: " + e.message; }
   refresh();
 });

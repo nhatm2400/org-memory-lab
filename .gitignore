@@ -11,3 +11,6 @@ data/state.db
 *.zip
 *.db
 *.sqlite
+
+# bài R&D Hub thật nạp qua gateway_mock.live --rd-hub-export
+data/rd-hub-live/

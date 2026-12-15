@@ -13,6 +13,10 @@ Màn theo dõi hiện từng lượt Thổ Thần gọi xuống: ai hỏi, Gatew
 bao nhiêu tài liệu, tài liệu khớp nhất có bị chặn không, và trả gì về Thổ Thần. Trên màn này chọn được vai người hỏi
 (thay cho đăng nhập Lark của Gateway thật) và bấm các tình huống thu hồi quyền, bàn giao.
 Kho dùng tệp SQLite tạm, không đụng data/state.db; ngày hệ thống đặt 29/11/2026 và đã nạp bài R&D Hub giả lập.
+
+Nối R&D Hub thật: thêm --rd-hub-export <tệp do worker/export_cards.py của agentlize-headquarters xuất>. Màn theo dõi có
+nút "Nạp bài mới từ R&D Hub" đọc lại tệp đó mỗi lần bấm. Khi có tùy chọn này, ngày hệ thống là ngày thật hôm nay
+(đổi bằng --today) để bài đăng tháng 12 có hiệu lực.
 """
 import argparse
 import json
@@ -25,6 +29,7 @@ import threading
 import time
 import urllib.request
 from collections import deque
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -35,6 +40,7 @@ from . import gateway
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "theo-doi.html"
 PEOPLE = ["lan", "minh", "an", "hung", "thao"]
+RD_LIVE = DATA / "rd-hub-live"  # bản Markdown của bài R&D Hub thật; kho chỉ nạp tệp nằm trong data/, đã gitignore
 ORIGIN = threading.local()
 
 
@@ -49,16 +55,32 @@ def readable_access(rule: str) -> str:
 class Store:
     """Kho tạm của buổi demo; làm lại thì tạo tệp mới."""
 
-    def __init__(self):
+    def __init__(self, rd_export=None, today="2026-11-29", rd_dir=RD_LIVE):
+        self.rd_export, self.today, self.rd_dir, self.rd_loaded = rd_export, today, rd_dir, False
         self.reset()
 
     def reset(self):
         self.db = Path(tempfile.mkdtemp()) / "live.db"
         kb = KnowledgeBase(self.db)
-        kb.record("he-thong", "set_today", date="2026-11-29")  # các bài R&D Hub mẫu đăng sau ngày demo mặc định 13/11
+        kb.record("he-thong", "set_today", date=self.today)  # các bài R&D Hub mẫu đăng sau ngày demo mặc định 13/11
         rd_hub.sync(kb, rd_hub.load_export(DATA / "rd-hub-mau" / "export.json"))
         kb.db.close()
         source.Http.db_path = self.db
+        if self.rd_loaded:  # làm lại không làm mất bài R&D Hub thật đã nạp
+            self.load_rd_hub()
+
+    def load_rd_hub(self) -> dict:
+        """Đọc lại tệp xuất R&D Hub và nạp vào kho đang phục vụ; trả số bài nạp mới, cập nhật, gỡ và số thẻ trong tệp."""
+        if not self.rd_export:
+            raise ValueError("chưa khởi động với --rd-hub-export <tệp>")
+        export = rd_hub.load_export(self.rd_export)
+        kb = KnowledgeBase(self.db)
+        try:
+            count = rd_hub.sync(kb, export, self.rd_dir)
+        finally:
+            kb.db.close()
+        self.rd_loaded = True
+        return count | {"bai": len(export["posts"]), "the": sum(len(p.get("sources") or []) for p in export["posts"])}
 
     def record(self, actor, action, **data):
         kb = KnowledgeBase(self.db)
@@ -157,6 +179,11 @@ def monitor_handler(gw: LiveGateway, gw_url: str, public: str):
             if self.path == "/api/action":
                 kind = req.get("loai")
                 try:
+                    if kind == "nap-rd-hub":
+                        c = gw.store.load_rd_hub()
+                        return self._send(200, {"ok": True, "thong_bao": (
+                            f"Tệp có {c['bai']} bài, {c['the']} thẻ. Nạp mới {c['nap_moi']} bài, "
+                            f"cập nhật {c['cap_nhat']}, gỡ {c['go']}.")})
                     if kind == "thu-hoi":
                         gw.store.record("minh", "revoke_share", user="an", doc="du-an-x")
                     elif kind == "ban-giao":
@@ -190,10 +217,14 @@ def main(argv=None):
     p.add_argument("--port-gateway", type=int, default=8800)
     p.add_argument("--port-nguon", type=int, default=8801)
     p.add_argument("--port-theo-doi", type=int, default=8802)
+    p.add_argument("--rd-hub-export", help="tệp JSON do worker/export_cards.py xuất từ R&D Hub")
+    p.add_argument("--today", type=date.fromisoformat, help="ngày hệ thống của kho; mặc định 29/11/2026, "
+                   "hoặc hôm nay nếu có --rd-hub-export")
     a = p.parse_args(argv)
     if not os.environ.get("GATEWAY_MOCK_KEY"):
         os.environ["GATEWAY_MOCK_KEY"] = secrets.token_urlsafe(24)
-    store = Store()
+    today = a.today or (date.today() if a.rd_hub_export else date(2026, 11, 29))
+    store = Store(a.rd_hub_export, today.isoformat())
     src = ThreadingHTTPServer(("127.0.0.1", a.port_nguon), source.Http)
     cfg = json.loads(gateway.CONFIG.read_text(encoding="utf-8"))
     # liên kết tài khoản tắt để buổi demo đổi vai liên tục không phải mở link mỗi lần; bản giả lập thường vẫn bật
